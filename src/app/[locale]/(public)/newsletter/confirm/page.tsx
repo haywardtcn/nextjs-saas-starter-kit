@@ -1,9 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { getTranslations } from "next-intl/server"
+import { SiteLink as Link } from "@/components/language/site-link"
+import { getLocale, getTranslations } from "next-intl/server"
 import { prisma } from "@/lib/prisma"
 import { sendNewsletterWelcomeEmail, syncNewsletterContact } from "@/lib/email"
 import { siteConfig } from "@/config/site"
+import { siteHref } from "@/i18n/paths"
 
 export async function generateMetadata({
   params,
@@ -32,6 +33,7 @@ export default async function NewsletterConfirmPage({
 }) {
   const { token } = await searchParams
   const t = await getTranslations("newsletter")
+  const locale = await getLocale()
 
   let state: "confirmed" | "expired" | "invalid" = "invalid"
 
@@ -54,7 +56,8 @@ export default async function NewsletterConfirmPage({
         await syncNewsletterContact(sub.email)
         await sendNewsletterWelcomeEmail(
           sub.email,
-          `${siteConfig.url}/newsletter/unsubscribe?token=${sub.unsubscribeToken}`
+          locale,
+          `${siteConfig.url}${siteHref("/newsletter/unsubscribe", locale)}?token=${sub.unsubscribeToken}`
         )
       } catch (error) {
         // The subscription itself succeeded; email/audience sync can retry later.

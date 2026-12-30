@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma"
 import { checkRateLimit, rateLimitKeyFromIp } from "@/lib/rate-limit"
 import { newsletterContactState, sendNewsletterConfirmEmail } from "@/lib/email"
 import { siteConfig } from "@/config/site"
+import { isAppLocale, localizedPath } from "@/i18n/paths"
+import { routing } from "@/i18n/routing"
 
 /**
  * Newsletter / waitlist signup (double opt-in, step 1 of 2).
@@ -21,6 +23,9 @@ const schema = z.object({
   // "pricing-card", "post:<slug>". Anything else is dropped rather than
   // refused, so the address still goes in, under the default.
   source: z.string().max(40).regex(/^[a-z0-9:_-]+$/).optional().catch(undefined),
+  // The language of the page the form was on. The address of this route has
+  // none, and the visitor may never have chosen one.
+  locale: z.string().optional().catch(undefined),
   // Honeypot: hidden field, humans leave it empty. Bots that fill it get the
   // same neutral 200 and nothing happens.
   website: z.string().optional(),
@@ -38,13 +43,14 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(body)
   if (!parsed.success || parsed.data.website) return ok()
   const { email, source } = parsed.data
+  const locale = isAppLocale(parsed.data.locale) ? parsed.data.locale : routing.defaultLocale
 
   // Two buckets: per-IP against form abuse, per-email against confirm spam.
   if (!(await checkRateLimit(await rateLimitKeyFromIp("newsletter"), 5))) return ok()
   if (!(await checkRateLimit(`newsletter:${email}`, 3))) return ok()
 
   const token = () => crypto.randomBytes(24).toString("base64url")
-  const confirmUrl = (t: string) => `${siteConfig.url}/newsletter/confirm?token=${t}`
+  const confirmUrl = (t: string) => `${siteConfig.url}${localizedPath("/newsletter/confirm", locale)}?token=${t}`
 
   try {
     const existing = await prisma.newsletterSubscriber.findUnique({ where: { email } })
@@ -58,7 +64,7 @@ export async function POST(req: Request) {
           unsubscribeToken: token(),
         },
       })
-      await sendNewsletterConfirmEmail(email, confirmUrl(sub.confirmToken))
+      await sendNewsletterConfirmEmail(email, locale, confirmUrl(sub.confirmToken))
     } else if (!existing.confirmedAt || existing.unsubscribedAt) {
       // Unconfirmed or previously unsubscribed and asking again: rotate the
       // token (old links die) and restart the 7-day confirmation window.
@@ -66,7 +72,7 @@ export async function POST(req: Request) {
         where: { email },
         data: { confirmToken: token(), createdAt: new Date() },
       })
-      await sendNewsletterConfirmEmail(email, confirmUrl(sub.confirmToken))
+      await sendNewsletterConfirmEmail(email, locale, confirmUrl(sub.confirmToken))
     } else {
       // Confirmed here, but gone from Resend: unsubscribed through the link
       // of a Broadcast, or removed from the audience by hand. Neither reaches
@@ -78,7 +84,7 @@ export async function POST(req: Request) {
           where: { email },
           data: { unsubscribedAt: new Date(), confirmToken: token(), createdAt: new Date() },
         })
-        await sendNewsletterConfirmEmail(email, confirmUrl(sub.confirmToken))
+        await sendNewsletterConfirmEmail(email, locale, confirmUrl(sub.confirmToken))
       }
     }
     // Confirmed and active on both sides: nothing to do, same neutral answer.

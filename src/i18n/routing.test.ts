@@ -24,6 +24,10 @@ describe("locale routing", () => {
     expect(routing.localeDetection).toBe(false)
   })
 
+  it("leaves the language cookie to src/i18n/preference.ts, so reading a page is not choosing a language", () => {
+    expect(routing.localeCookie).toBe(false)
+  })
+
   it("adds no hreflang header to every page: pages declare the languages they really have", () => {
     // next-intl's default points every page at its /it/ twin, translated or
     // not; the real alternates come from each page's metadata.
@@ -43,7 +47,7 @@ describe("locale routing", () => {
   it("declares exactly the locales that have a message file", async () => {
     const { existsSync } = await import("node:fs")
     const { join } = await import("node:path")
-    expect([...routing.locales]).toEqual(["en", "it"])
+    expect([...routing.locales]).toEqual(["en", "it", "zh-HK"])
     // The list and the folder have to agree in both directions. A locale with
     // no file is a 500 the first time somebody opens its URL, and the array on
     // its own cannot tell you that: it was green for a day while `it.json` did
@@ -132,6 +136,26 @@ describe("routes the proxy skips stay outside the locale prefix", () => {
       offenders,
       `usePathname va preso da @/i18n/navigation:\n${offenders.join("\n")}`
     ).toEqual([])
+  })
+
+  /**
+   * A plain `next/link` to `/pricing` drops a Chinese reader on the English
+   * page, and next-intl's own `Link` sends them to `/zh-HK/login`, which does
+   * not exist. `SiteLink` knows which is which.
+   */
+  it("links between public pages keep the reader's language", async () => {
+    const { readdirSync, readFileSync } = await import("node:fs")
+    const { join, relative } = await import("node:path")
+    const src = join(process.cwd(), "src")
+    const roots = ["app/[locale]", "app/(auth)", "components/landing", "components/blog", "components/changelog"]
+    const offenders = roots.flatMap((root) =>
+      readdirSync(join(src, root), { recursive: true, encoding: "utf8" })
+        .filter((name) => name.endsWith(".tsx"))
+        .map((name) => join(src, root, name))
+        .filter((file) => /from "next\/link"/.test(readFileSync(file, "utf8")))
+        .map((file) => relative(process.cwd(), file).replace(/\\/g, "/"))
+    )
+    expect(offenders, `use SiteLink in:\n${offenders.join("\n")}`).toEqual([])
   })
 
   it("still has the matcher exclusion that makes the rule necessary", async () => {

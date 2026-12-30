@@ -1,3 +1,5 @@
+import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { Pricing } from "@/components/landing/pricing"
 import { PlanPricing } from "@/components/landing/plan-pricing"
 import { FAQ } from "@/components/landing/faq"
@@ -7,13 +9,20 @@ import { isKitSite } from "@/config/kit"
 import { pendingSetup } from "@/lib/setup-status"
 import { SetupGuide } from "@/components/setup-guide"
 
-export const metadata = pageMetadata({
-  title: `Pricing | ${siteConfig.name}`,
-  // Without one of its own, this page inherited the site-wide description,
-  // which says nothing about pricing and repeats the home page in results.
-  description: `Plans and pricing for ${siteConfig.name}: what each tier includes, and what it costs.`,
-  path: "/pricing",
-})
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
+  const { locale } = await params
+  const tMeta = await getTranslations({ locale, namespace: "meta" })
+  return pageMetadata({
+    title: `${tMeta("pricingTitle")} | ${siteConfig.name}`,
+    description: tMeta("pricingDescription", { site: siteConfig.name }),
+    path: "/pricing",
+    locale,
+  })
+}
 
 export default async function PricingPage() {
   // The plans on this page come from the database, so before one is ready it

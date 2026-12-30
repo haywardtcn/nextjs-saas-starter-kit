@@ -25,6 +25,19 @@ describe("pageMetadata", () => {
     expect(out.openGraph?.url).toBe(`${siteConfig.url}/pricing`)
   })
 
+  it("names every language of a translated page, and itself", () => {
+    const out = pageMetadata({ title: "Pricing", path: "/pricing", locale: "zh-HK" })
+
+    expect(out.alternates?.canonical).toBe(`${siteConfig.url}/zh-HK/pricing`)
+    expect(out.openGraph?.url).toBe(`${siteConfig.url}/zh-HK/pricing`)
+    expect(out.alternates?.languages).toMatchObject({ en: `${siteConfig.url}/pricing` })
+  })
+
+  it("points a language that covers only the docs at the original", () => {
+    const out = pageMetadata({ title: "Pricing", path: "/pricing", locale: "it" })
+    expect(out.alternates).toEqual({ canonical: `${siteConfig.url}/pricing` })
+  })
+
   it("defaults to the home path", () => {
     expect(pageMetadata({ title: "Home" }).alternates?.canonical).toBe(`${siteConfig.url}/`)
   })

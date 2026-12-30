@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { SiteLink as Link } from "@/components/language/site-link"
 import { getTranslations } from "next-intl/server"
 import { prisma } from "@/lib/prisma"
 import { removeNewsletterContact } from "@/lib/email"

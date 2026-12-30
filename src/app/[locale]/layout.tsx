@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation"
 import { hasLocale, NextIntlClientProvider } from "next-intl"
 import { getMessages, setRequestLocale } from "next-intl/server"
+import { DocumentLanguage } from "@/components/language/document-language"
 import { routing } from "@/i18n/routing"
 import { MESSAGE_SCOPES, pickMessages } from "@/i18n/scopes"
 
@@ -9,8 +10,7 @@ import { MESSAGE_SCOPES, pickMessages } from "@/i18n/scopes"
  *
  * Only the public pages live under `[locale]`. The dashboard, the admin panel,
  * the sign-in pages and the API sit outside it on purpose: see
- * `src/i18n/routing.ts` for why, and what to change if you want them
- * localized too.
+ * `src/i18n/routing.ts` for why, and for where they get their language.
  */
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
@@ -51,11 +51,11 @@ export default async function LocaleLayout({
    * disagree with the URL it was asked for.
    *
    * The root one stays for the areas outside this prefix: the dashboard, the
-   * admin panel, the sign-in pages and the 404, which always render in the
-   * default locale but still read their strings from the message files.
+   * admin panel, the sign-in pages and the 404.
    */
   return (
     <NextIntlClientProvider locale={locale} messages={pickMessages(await getMessages({ locale }), MESSAGE_SCOPES.public)}>
+      <DocumentLanguage />
       {children}
     </NextIntlClientProvider>
   )

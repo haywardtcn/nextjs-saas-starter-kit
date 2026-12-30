@@ -5,17 +5,26 @@ import { Pricing } from "@/components/landing/pricing"
 import { PlanPricing } from "@/components/landing/plan-pricing"
 import { FAQ } from "@/components/landing/faq"
 import { siteConfig } from "@/config/site"
+import { siteDescription, siteTagline } from "@/config/site-text"
 import { pageMetadata } from "@/lib/metadata"
 import { isKitSite } from "@/config/kit"
 import { jsonLdScript } from "@/lib/json-ld"
 import { pendingSetup } from "@/lib/setup-status"
 import { SetupGuide } from "@/components/setup-guide"
 
-export const metadata: Metadata = pageMetadata({
-  title: siteConfig.seoTitle ?? `${siteConfig.name} | ${siteConfig.tagline}`,
-  description: siteConfig.description,
-  path: "/",
-})
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
+  const { locale } = await params
+  return pageMetadata({
+    title: siteConfig.seoTitle ?? `${siteConfig.name} | ${await siteTagline(locale)}`,
+    description: await siteDescription(locale),
+    path: "/",
+    locale,
+  })
+}
 
 /**
  * Identifies the site itself to search engines: the name to show, the logo to

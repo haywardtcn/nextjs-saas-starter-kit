@@ -2,6 +2,7 @@ import { getRequestConfig } from "next-intl/server"
 import { hasLocale } from "next-intl"
 import { routing } from "./routing"
 import { isKitSite } from "@/config/kit"
+import { preferredLocale } from "./preference"
 import { collapseMessages, type Messages } from "./collapse"
 
 /**
@@ -32,10 +33,17 @@ function withFallback(source: Messages, translated: Messages): Messages {
  * or the key itself, so a partial translation is honest instead of broken.
  * That is what makes it reasonable to ship a locale covering only part of the
  * site: translate the pages that matter to you and leave the rest.
+ *
+ * A page outside `[locale]` asks for no locale at all, and gets the one its
+ * reader chose.
  */
 export default getRequestConfig(async ({ requestLocale }) => {
   const requested = await requestLocale
-  const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale
+  const locale = hasLocale(routing.locales, requested)
+    ? requested
+    : requested
+      ? routing.defaultLocale
+      : await preferredLocale()
 
   const source: Messages = (await import(`../locales/${routing.defaultLocale}.json`)).default
   if (locale === routing.defaultLocale) {

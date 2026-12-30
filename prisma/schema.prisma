@@ -58,6 +58,10 @@ model User {
   // to know whether to stop and ask, before it goes looking for a secret.
   twoFactorEnabled      Boolean       @default(false)
   stripeCustomerId      String?       @unique
+  // The language chosen from the menu, or in use at sign-up. The emails are
+  // written in it: they are sent with no browser around to ask. Null means the
+  // default language. Any value is checked before use (src/i18n/paths.ts).
+  locale                String?
   // When the user dismissed the "Get started" checklist; the checklist items
   // themselves are derived live (name, projects, billing), only this persists.
   onboardingDismissedAt DateTime?

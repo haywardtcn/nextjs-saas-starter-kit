@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { SiteLink as Link } from "@/components/language/site-link"
 import { getTranslations } from "next-intl/server"
 
 import { verifyTwoFactorCode, verifyTwoFactorBackupCode } from "@/app/actions/auth"

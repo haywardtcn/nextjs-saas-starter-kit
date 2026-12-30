@@ -3,7 +3,7 @@ import { getChangelog } from "@/lib/changelog"
 import { getDocContent, getDocGroups, getDocs } from "@/lib/docs"
 import type { SearchEntry, SearchIndex } from "@/lib/search"
 import { slugify } from "@/lib/toc"
-import { localizedPath } from "@/i18n/alternates"
+import { localizedPath } from "@/i18n/paths"
 import { routing } from "@/i18n/routing"
 
 /**

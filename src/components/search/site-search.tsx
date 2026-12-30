@@ -8,6 +8,7 @@ import { CornerDownLeft, FileText, Hash, Search } from "lucide-react"
 import { onOpenSearch } from "@/components/search/search-trigger"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { usePathname } from "@/i18n/navigation"
+import { siteHref } from "@/i18n/paths"
 import { highlight, search, searchTerms, snippet, type SearchIndex, type SearchResult } from "@/lib/search"
 import { cn } from "@/lib/utils"
 
@@ -94,6 +95,7 @@ export function SiteSearch() {
 
 function SearchPanel({ name, label, close }: { name: string; label: string; close: () => void }) {
   const t = useTranslations("search")
+  const locale = useLocale()
   const listId = useId()
   const listRef = useRef<HTMLDivElement>(null)
   const [index, setIndex] = useState<SearchIndex | "failed" | null>(null)
@@ -194,7 +196,9 @@ function SearchPanel({ name, label, close }: { name: string; label: string; clos
             <Link
               key={entry.url}
               id={`${listId}-${i}`}
-              href={entry.url}
+              // The docs index is one per language and carries its addresses
+              // already prefixed; the changelog and the blog share one.
+              href={name === "updates" ? siteHref(entry.url, locale) : entry.url}
               role="option"
               aria-selected={i === active}
               tabIndex={-1}

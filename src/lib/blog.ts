@@ -2,6 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import matter from "gray-matter"
 import { isKitSite } from "@/config/kit"
+import { routing } from "@/i18n/routing"
 import { pageOf } from "@/lib/pagination"
 
 /**
@@ -133,8 +134,8 @@ export function getAllPosts(): Post[] {
 }
 
 /** "2026-07-25" -> "July 25, 2026" (UTC, so the date never shifts by timezone). */
-export function formatPostDate(iso: string): string {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
+export function formatPostDate(iso: string, locale: string = routing.defaultLocale): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale, {
     year: "numeric",
     month: "long",
     day: "numeric",

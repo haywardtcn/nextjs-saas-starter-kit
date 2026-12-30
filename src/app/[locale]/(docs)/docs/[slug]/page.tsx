@@ -1,5 +1,5 @@
 import path from "node:path"
-import NextLink from "next/link"
+import { SiteLink } from "@/components/language/site-link"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
@@ -7,7 +7,7 @@ import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { rehypeShikiPlugin } from "@/lib/shiki"
 import { CodeBlock } from "@/components/blog/code-block"
-import { ChevronRight, Languages } from "lucide-react"
+import { ChevronRight } from "lucide-react"
 import { getDocs, getDoc, getDocContent, translatedLocales } from "@/lib/docs"
 import { docMarkdownPath } from "@/lib/docs-markdown"
 import { extractToc, slugify, nodeText } from "@/lib/toc"
@@ -17,7 +17,7 @@ import { DocsPager } from "@/components/docs/docs-pager"
 import { DocMedia } from "@/components/docs/doc-media"
 import { Link } from "@/i18n/navigation"
 import { localeAlternates } from "@/i18n/alternates"
-import { languageName } from "@/i18n/language-name"
+import { UntranslatedNotice } from "@/components/language/untranslated-notice"
 import { siteConfig } from "@/config/site"
 import { pageMetadata } from "@/lib/metadata"
 import { remarkCollapsible } from "@/lib/remark-collapsible"
@@ -83,7 +83,6 @@ export default async function DocPage({
   // English text unannounced would read as a translation that stopped halfway;
   // saying so turns a gap into a stated fallback.
   const untranslated = doc.locale !== locale
-  const tLanguage = await getTranslations("language")
 
   return (
     <div className="flex gap-10">
@@ -95,15 +94,7 @@ export default async function DocPage({
         lang={doc.locale}
         className="prose max-w-none prose-headings:scroll-mt-24 prose-headings:tracking-tight prose-a:underline-offset-4 prose-code:before:content-none prose-code:after:content-none"
       >
-        {untranslated && (
-          <div
-            className="not-prose mb-8 flex items-start gap-2.5 rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground"
-            lang={locale}
-          >
-            <Languages className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-            <p>{tLanguage("notTranslated", { language: languageName(locale) })}</p>
-          </div>
-        )}
+        {untranslated && <UntranslatedNotice className="mb-8" />}
         <ReactMarkdown
           remarkPlugins={[remarkGfm, remarkCollapsible, remarkWholeCode]}
           rehypePlugins={[rehypeShikiPlugin]}
@@ -172,7 +163,7 @@ export default async function DocPage({
               // there is nothing translated to land on.
               if (mapped.startsWith("/docs")) return <Link href={mapped}>{children}</Link>
               return mapped.startsWith("/") ? (
-                <NextLink href={mapped}>{children}</NextLink>
+                <SiteLink href={mapped}>{children}</SiteLink>
               ) : (
                 <a href={mapped} target={/^https?:/.test(mapped) ? "_blank" : undefined} rel="noreferrer">
                   {children}

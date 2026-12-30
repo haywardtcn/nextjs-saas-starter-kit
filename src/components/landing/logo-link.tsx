@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import { SiteLink as Link } from "@/components/language/site-link"
 import { usePathname } from "@/i18n/navigation"
 
 /**
@@ -25,7 +25,7 @@ export function LogoLink({
         if (pathname === "/") {
           e.preventDefault()
           window.scrollTo({ top: 0, behavior: "smooth" })
-          history.replaceState(null, "", "/")
+          history.replaceState(null, "", window.location.pathname)
         }
       }}
     >

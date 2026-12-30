@@ -13,7 +13,7 @@ import type { Messages } from "./collapse"
  *
  * - `root`: the root layout (the navigation loader, the cookie banner), the
  *   404, and the sign-in pages, which render their text on the server and
- *   only need the loader's.
+ *   only need the loader's and the language menu's.
  * - `public`: everything under `[locale]`.
  * - `dashboard` and `admin`: their route groups.
  *
@@ -28,7 +28,7 @@ import type { Messages } from "./collapse"
  * after you remove one, remove the entry it names.
  */
 export const MESSAGE_SCOPES = {
-  root: ["consent", "loading", "notFound"],
+  root: ["consent", "language", "loading", "notFound"],
   public: [
     "billing.plans",
     "billing.upgrade",
@@ -49,6 +49,7 @@ export const MESSAGE_SCOPES = {
   ],
   dashboard: [
     "billing.checkout",
+    "billing.manage",
     "billing.plans",
     "billing.upgrade",
     "common",
@@ -65,6 +66,7 @@ export const MESSAGE_SCOPES = {
     "dashboard.signOut",
     "dashboard.userMenu",
     "errors",
+    "language",
     "loading",
     "theme",
   ],
@@ -75,6 +77,7 @@ export const MESSAGE_SCOPES = {
     "dashboard.sidebar",
     "dashboard.signOut",
     "dashboard.userMenu",
+    "language",
     "loading",
     "theme",
   ],

@@ -18,6 +18,7 @@ import { cleanDisplayName } from "@/lib/display-name"
 import { siteConfig } from "@/config/site"
 import { emailEnabled } from "@/lib/email-transport"
 import { enabledOAuthProviders, oauthCredentials } from "@/lib/oauth-providers"
+import { chosenLocale } from "@/i18n/preference"
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Dev sign-in.
@@ -67,12 +68,22 @@ const devLogin = () =>
     },
   }) satisfies BetterAuthPlugin
 
+/**
+ * The language to write to somebody in: the account's, or the one of the browser
+ * asking. The account comes first, because the two can be different people: a
+ * reset or a sign-in link is requested for any address by anybody.
+ */
+async function languageOf(user: object | null): Promise<string | null> {
+  const saved = user && "locale" in user ? user.locale : null
+  return typeof saved === "string" ? saved : chosenLocale()
+}
+
 async function welcome(user: { email: string; name?: string | null }) {
   if (!emailEnabled()) return
   const { sendWelcomeEmail } = await import("@/lib/email")
   // Awaited for the same reason as the webhook emails: nothing guarantees a
   // promise left running after the response finishes.
-  await sendWelcomeEmail(user.email, user.name ?? "").catch(console.error)
+  await sendWelcomeEmail(user.email, await languageOf(user), user.name ?? "").catch(console.error)
 }
 
 export const auth = betterAuth({
@@ -133,7 +144,7 @@ export const auth = betterAuth({
       enabled: true,
       sendChangeEmailConfirmation: async ({ user, newEmail, url }) => {
         const { sendChangeEmailConfirmation } = await import("@/lib/email")
-        await sendChangeEmailConfirmation(user.email, newEmail, url)
+        await sendChangeEmailConfirmation(user.email, await languageOf(user), newEmail, url)
       },
     },
 
@@ -215,6 +226,9 @@ export const auth = betterAuth({
         defaultValue: "USER",
         input: false,
       },
+      // The language of the emails and, on a new device, of the dashboard. Set
+      // at sign-up below and by the language menu (src/app/actions/language.ts).
+      locale: { type: "string", required: false, input: false },
     },
   },
 
@@ -248,7 +262,7 @@ export const auth = betterAuth({
     },
     sendResetPassword: async ({ user, url }) => {
       const { sendPasswordResetEmail } = await import("@/lib/email")
-      await sendPasswordResetEmail(user.email, url)
+      await sendPasswordResetEmail(user.email, await languageOf(user), url)
     },
   },
 
@@ -286,7 +300,7 @@ export const auth = betterAuth({
     // Also the second hop of a change of address (`user.changeEmail`).
     sendVerificationEmail: async ({ user, url }) => {
       const { sendVerificationEmail } = await import("@/lib/email")
-      await sendVerificationEmail(user.email, url)
+      await sendVerificationEmail(user.email, await languageOf(user), url)
     },
     // Runs on the first verification only, never on a change of address.
     beforeEmailVerification: async (user, request) => {
@@ -319,11 +333,13 @@ export const auth = betterAuth({
       },
       create: {
         before: async (user) => {
-          if (typeof user.name !== "string") return
+          // The language in use at sign-up, so the first email is in it already.
+          const data = { ...user, locale: await chosenLocale() }
+          if (typeof user.name !== "string") return { data }
           const cleaned = cleanDisplayName(user.name)
           // Same fallback as the sign-up form: the local part of the address.
           const name = cleaned || (user.email ?? "").split("@")[0]
-          if (name !== user.name) return { data: { ...user, name } }
+          return { data: { ...data, name } }
         },
         // Google, GitHub and the magic link arrive verified. A sign-up with a
         // password is welcomed once the address is confirmed, not before:
@@ -378,16 +394,13 @@ export const auth = betterAuth({
               // see databaseHooks.session). It stays silent, so the endpoint
               // answers like the form and cannot be used to learn who has 2FA.
               // From the action (no incoming request here) it already ran.
-              if (ctx?.request) {
-                const address = email.trim().toLowerCase()
-                const user = await prisma.user.findUnique({
-                  where: { email: address },
-                  select: { twoFactorEnabled: true },
-                })
-                if (user?.twoFactorEnabled) return
-              }
+              const user = await prisma.user.findUnique({
+                where: { email: email.trim().toLowerCase() },
+                select: { twoFactorEnabled: true, locale: true },
+              })
+              if (ctx?.request && user?.twoFactorEnabled) return
               const { sendMagicLinkEmail } = await import("@/lib/email")
-              await sendMagicLinkEmail(email, url)
+              await sendMagicLinkEmail(email, await languageOf(user), url)
             },
           }),
         ]

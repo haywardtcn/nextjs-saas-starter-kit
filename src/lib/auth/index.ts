@@ -29,6 +29,8 @@ export type CurrentUser = {
   email?: string | null
   name?: string | null
   image?: string | null
+  /** The language chosen for this account, unchecked, or null. */
+  locale?: string | null
 }
 
 /** The signed-in user, or null. Never throws and never redirects. */
@@ -36,8 +38,8 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user?.id) return null
 
-  const { id, role, email, name, image } = session.user
-  return { id, role: (role ?? "USER") as Role, email, name, image }
+  const { id, role, email, name, image, locale } = session.user
+  return { id, role: (role ?? "USER") as Role, email, name, image, locale }
 }
 
 /**

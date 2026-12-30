@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl"
-import Link from "next/link"
+import { SiteLink as Link } from "@/components/language/site-link"
 import { getAllPosts, getCategories, paginate } from "@/lib/blog"
 import { Badge } from "@/components/ui/badge"
 import { PostCard } from "@/components/blog/post-card"

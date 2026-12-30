@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { SiteLink as Link } from "@/components/language/site-link"
 import { GithubIcon } from "@/components/icons/github"
 import { DiscordIcon } from "@/components/icons/discord"
 import { PoweredBy } from "@/components/powered-by"
@@ -6,6 +6,7 @@ import { ContactDialog } from "@/components/landing/contact-dialog"
 import { Logo } from "@/components/logo"
 import { LogoLink } from "@/components/landing/logo-link"
 import { siteConfig } from "@/config/site"
+import { siteText } from "@/config/site-text"
 import { useTranslations } from "next-intl"
 import { isKitSite } from "@/config/kit"
 import { emailEnabled } from "@/lib/email-transport"
@@ -24,6 +25,7 @@ function XIcon() {
 export function Footer() {
   const t = useTranslations("footer")
   const tNav = useTranslations("nav")
+  const tSite = useTranslations("site")
   const orgUrl = siteConfig.links.githubOrg ?? siteConfig.links.github
   // The footer signup collects addresses from every page on its own, so it
   // stays off until WAITLIST_ENABLED="true": set it once your real privacy
@@ -47,7 +49,7 @@ export function Footer() {
               />
             </LogoLink>
             <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-              {isKitSite ? t("blurb", { tagline: siteConfig.tagline }) : siteConfig.description}
+              {isKitSite ? t("blurb", { tagline: siteConfig.tagline }) : siteText("description", tSite("description"))}
             </p>
             <div className="mt-4 flex items-center gap-2">
               {orgUrl && (

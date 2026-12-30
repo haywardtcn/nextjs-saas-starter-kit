@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { SiteLink as Link } from "@/components/language/site-link"
 import { GithubIcon } from "@/components/icons/github"
 import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
@@ -162,10 +162,14 @@ export default async function LoginPage({
         </div>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          By signing in, you agree to our{" "}
-          <Link href="/terms" className="underline underline-offset-4 hover:text-foreground">Terms</Link>
-          {" "}and{" "}
-          <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">Privacy Policy</Link>.
+          {t.rich("legal", {
+            terms: (chunks) => (
+              <Link href="/terms" className="underline underline-offset-4 hover:text-foreground">{chunks}</Link>
+            ),
+            privacy: (chunks) => (
+              <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">{chunks}</Link>
+            ),
+          })}
         </p>
 
         {process.env.NODE_ENV === "development" && (
@@ -175,7 +179,7 @@ export default async function LoginPage({
                 <span className="w-full border-t border-border" />
               </div>
               <div className="relative flex justify-center">
-                <span className="bg-card px-2 text-xs text-muted-foreground">dev only</span>
+                <span className="bg-card px-2 text-xs text-muted-foreground">{t("devOnly")}</span>
               </div>
             </div>
             <form
@@ -191,7 +195,7 @@ export default async function LoginPage({
               <input type="hidden" name="password" value="dev" />
               {/* The same spinner as every other sign-in button while it works. */}
               <PendingButton className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-dashed border-border px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-80">
-                <span>🔧</span> Dev Login (Admin)
+                <span>🔧</span> {t("devLogin")}
               </PendingButton>
             </form>
           </>

@@ -1,14 +1,25 @@
 import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { siteConfig } from "@/config/site"
+import { siteText } from "@/config/site-text"
 import { pageMetadata } from "@/lib/metadata"
 import { useTranslations } from "next-intl"
 import { isKitSite } from "@/config/kit"
 
-export const metadata: Metadata = pageMetadata({
-  title: `About | ${siteConfig.name}`,
-  description: `What ${siteConfig.name} is, who it is for, and the principles behind it.`,
-  path: "/about",
-})
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
+  const { locale } = await params
+  const tMeta = await getTranslations({ locale, namespace: "meta" })
+  return pageMetadata({
+    title: `${tMeta("aboutTitle")} | ${siteConfig.name}`,
+    description: tMeta("aboutDescription", { site: siteConfig.name }),
+    path: "/about",
+    locale,
+  })
+}
 
 /**
  * On the kit's own site this is the real page. In your clone it is a
@@ -19,13 +30,14 @@ export const metadata: Metadata = pageMetadata({
  */
 export default function AboutPage() {
   const t = useTranslations("about")
+  const tSite = useTranslations("site")
   return (
     <section className="py-24">
       <div className="mx-auto max-w-3xl px-6 lg:px-12">
         <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
           {t("title", { site: siteConfig.name })}
         </h1>
-        <p className="mt-4 text-lg text-muted-foreground">{siteConfig.description}</p>
+        <p className="mt-4 text-lg text-muted-foreground">{siteText("description", tSite("description"))}</p>
 
         <div className="mt-12 space-y-8 leading-7 text-muted-foreground">
           {!isKitSite && (

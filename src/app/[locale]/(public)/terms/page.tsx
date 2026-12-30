@@ -1,5 +1,6 @@
 import { siteConfig } from "@/config/site"
 import { pageMetadata } from "@/lib/metadata"
+import { UntranslatedNotice } from "@/components/language/untranslated-notice"
 
 export const metadata = pageMetadata({
   title: `Terms of Service | ${siteConfig.name}`,
@@ -20,6 +21,8 @@ export default function TermsPage() {
         <p className="mt-2 text-sm text-muted-foreground">
           Last updated: {new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
         </p>
+
+        <UntranslatedNotice className="mt-8" />
 
         <div className="mt-10 space-y-8 text-sm leading-7 text-muted-foreground">
           <div className="rounded-2xl border border-dashed border-border bg-muted/30 p-5">

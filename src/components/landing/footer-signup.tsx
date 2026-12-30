@@ -1,8 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
-import { useTranslations } from "next-intl"
+import { SiteLink as Link } from "@/components/language/site-link"
+import { useLocale, useTranslations } from "next-intl"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 
@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button"
 export function FooterSignup({ disabled = false }: { disabled?: boolean }) {
   const t = useTranslations("footer.signup")
   const tw = useTranslations("waitlist")
+  const locale = useLocale()
   const [email, setEmail] = useState("")
   const [website, setWebsite] = useState("") // honeypot: humans never see it
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle")
@@ -32,7 +33,7 @@ export function FooterSignup({ disabled = false }: { disabled?: boolean }) {
       await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, source: "footer", website }),
+        body: JSON.stringify({ email, source: "footer", website, locale }),
       })
     } catch {
       // Same neutral outcome: the confirmation email is the real feedback.

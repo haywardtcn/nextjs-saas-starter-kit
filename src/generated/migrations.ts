@@ -15,4 +15,5 @@ export const MIGRATIONS = [
   "20260915104106_trials",
   "20261230120000_disputed_purchases",
   "20261230130000_admin_log",
+  "20261230140000_user_locale",
 ] as const

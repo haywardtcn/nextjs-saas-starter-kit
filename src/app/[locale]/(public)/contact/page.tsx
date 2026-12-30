@@ -1,15 +1,25 @@
 import { useTranslations } from "next-intl"
 import type { Metadata } from "next"
+import { getTranslations } from "next-intl/server"
 import { ContactForm } from "@/components/landing/contact-form"
 import { siteConfig } from "@/config/site"
 import { pageMetadata } from "@/lib/metadata"
 import { isKitSite } from "@/config/kit"
 
-export const metadata: Metadata = pageMetadata({
-  title: `Contact | ${siteConfig.name}`,
-  description: `Questions, feedback or ideas? Get in touch with the ${siteConfig.name} team.`,
-  path: "/contact",
-})
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
+  const { locale } = await params
+  const tMeta = await getTranslations({ locale, namespace: "meta" })
+  return pageMetadata({
+    title: `${tMeta("contactTitle")} | ${siteConfig.name}`,
+    description: tMeta("contactDescription", { site: siteConfig.name }),
+    path: "/contact",
+    locale,
+  })
+}
 
 export default function ContactPage() {
   const t = useTranslations("contact")

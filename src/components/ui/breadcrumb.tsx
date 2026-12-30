@@ -1,5 +1,6 @@
 import * as React from "react"
-import Link from "next/link"
+import { SiteLink as Link } from "@/components/language/site-link"
+import { useTranslations } from "next-intl"
 import { ChevronRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -16,7 +17,7 @@ import type { Crumb } from "@/lib/breadcrumb"
 const Breadcrumb = React.forwardRef<
   HTMLElement,
   React.ComponentPropsWithoutRef<"nav"> & { separator?: React.ReactNode }
->(({ ...props }, ref) => <nav ref={ref} aria-label="Breadcrumb" {...props} />)
+>(({ ...props }, ref) => <nav ref={ref} {...props} />)
 Breadcrumb.displayName = "Breadcrumb"
 
 const BreadcrumbList = React.forwardRef<
@@ -91,8 +92,9 @@ function BreadcrumbTrail({
   /** Classes for the first crumb alone, the area the trail starts from. */
   firstClassName?: string
 }) {
+  const t = useTranslations("common")
   return (
-    <Breadcrumb className={className}>
+    <Breadcrumb aria-label={t("breadcrumb")} className={className}>
       <BreadcrumbList>
         {trail.map((crumb, index) => {
           const last = index === trail.length - 1

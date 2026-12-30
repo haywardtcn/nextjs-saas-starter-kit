@@ -81,6 +81,7 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ received: true })
 }
 
+/** For the alerts to the owner. The emails to customers write their own dates. */
 const longDate = (date: Date) =>
   date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
 
@@ -156,7 +157,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
   // Send subscription confirmation email (fire-and-forget)
   const user = await prisma.user.findUnique({
     where: { id: session.metadata.userId },
-    select: { email: true, name: true },
+    select: { email: true, name: true, locale: true },
   })
   if (isNewSubscription && user && emailEnabled()) {
     const { sendSubscriptionConfirmation } = await import("@/lib/email")
@@ -165,14 +166,15 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
     // refusal is reported and logged rather than thrown.
     await sendSubscriptionConfirmation(
       user.email,
+      user.locale,
       user.name ?? "",
       plan.name,
       plan.price,
       item.price.currency,
-      longDate(currentPeriodEnd),
+      currentPeriodEnd,
       // Nothing has been charged yet on a trial, so the email says when the
       // first charge happens instead of announcing an active subscription.
-      subscription.status === "trialing" && trialEndsAt ? longDate(trialEndsAt) : undefined
+      subscription.status === "trialing" && trialEndsAt ? trialEndsAt : undefined
     ).catch(console.error)
   }
 }
@@ -226,12 +228,13 @@ async function handleOneTimeCheckout(session: Stripe.Checkout.Session) {
   if (isNewPurchase && status === "COMPLETED" && emailEnabled()) {
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { email: true, name: true },
+      select: { email: true, name: true, locale: true },
     })
     if (user) {
       const { sendPurchaseConfirmation } = await import("@/lib/email")
       await sendPurchaseConfirmation(
         user.email,
+        user.locale,
         user.name ?? "",
         plan.name,
         session.amount_total ?? plan.price,
@@ -289,11 +292,11 @@ async function syncSubscription(id: string) {
   if (subscription.cancel_at_period_end && !existing.cancelAtPeriodEnd) {
     const user = await prisma.user.findUnique({
       where: { id: existing.userId },
-      select: { email: true, name: true },
+      select: { email: true, name: true, locale: true },
     })
     if (user && emailEnabled()) {
       const { sendSubscriptionCancelledEmail } = await import("@/lib/email")
-      await sendSubscriptionCancelledEmail(user.email, user.name ?? "", longDate(currentPeriodEnd)).catch(
+      await sendSubscriptionCancelledEmail(user.email, user.locale, user.name ?? "", currentPeriodEnd).catch(
         console.error
       )
     }

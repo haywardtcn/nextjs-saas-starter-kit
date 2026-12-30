@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { SiteLink as Link } from "@/components/language/site-link"
 import { getTranslations } from "next-intl/server"
 import { registerUser } from "@/app/actions/auth"
 import { LogoMark } from "@/components/logo"

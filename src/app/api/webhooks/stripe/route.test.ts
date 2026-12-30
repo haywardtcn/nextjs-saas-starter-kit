@@ -273,6 +273,25 @@ describe("POST /api/webhooks/stripe: paid, and no plan to grant", () => {
   })
 })
 
+describe("POST /api/webhooks/stripe: the customer's language", () => {
+  // Stripe's request says nothing about the reader, so the account has to.
+  it("goes to the email, with the date left for it to write", async () => {
+    process.env.RESEND_API_KEY = "re_placeholder"
+    prismaMock.subscription.findUnique.mockResolvedValue({ userId: "u1", cancelAtPeriodEnd: false })
+    prismaMock.plan.findUnique.mockResolvedValue({ id: "plan_1", name: "Pro", price: 900 })
+    prismaMock.user.findUnique.mockResolvedValue({ email: "buyer@example.com", name: "Buyer", locale: "zh-HK" })
+    emailMock.sendSubscriptionCancelledEmail.mockResolvedValue(true)
+    remote.subscription.mockResolvedValue({ ...stripeSub({ status: "active" }), cancel_at_period_end: true })
+
+    await POST(signed(event("customer.subscription.updated", stripeSub({ status: "active" }))) as never)
+
+    expect(prismaMock.user.findUnique.mock.calls[0][0].select).toHaveProperty("locale", true)
+    expect(emailMock.sendSubscriptionCancelledEmail).toHaveBeenCalledWith(
+      "buyer@example.com", "zh-HK", "Buyer", expect.any(Date)
+    )
+  })
+})
+
 describe("POST /api/webhooks/stripe: events out of order", () => {
   beforeEach(() => {
     prismaMock.subscription.findUnique.mockResolvedValue({ userId: "u1", cancelAtPeriodEnd: false })

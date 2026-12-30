@@ -42,7 +42,7 @@ export function ProjectEditForm({ id, name, description }: ProjectEditFormProps)
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="description">Description</Label>
+        <Label htmlFor="description">{t("description")}</Label>
         <textarea
           id="description"
           name="description"
@@ -55,7 +55,7 @@ export function ProjectEditForm({ id, name, description }: ProjectEditFormProps)
       </div>
 
       <Button type="submit" loading={isPending} className="w-full sm:w-auto">
-        Save changes
+        {t("submit")}
       </Button>
     </form>
   )

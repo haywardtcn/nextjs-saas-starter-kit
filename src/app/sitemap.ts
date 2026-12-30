@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next"
 import { getAllPosts, getCategories } from "@/lib/blog"
 import { getDocs, translatedLocales } from "@/lib/docs"
 import { getChangelog, latestReleaseDate } from "@/lib/changelog"
-import { routing } from "@/i18n/routing"
-import { localizedPath } from "@/i18n/alternates"
+import { appLocales, routing } from "@/i18n/routing"
+import { localizedPath } from "@/i18n/paths"
 import { siteConfig } from "@/config/site"
 import { isKitSite } from "@/config/kit"
 
@@ -14,8 +14,8 @@ import { isKitSite } from "@/config/kit"
  * **Only translated pages appear in more than one language.** A URL that
  * resolves is not the same thing as a URL worth submitting: `/it/docs/billing`
  * answers, but with the English text, and listing it would ask to have the
- * same page indexed twice. The rest of the site is English only, so the rest
- * of this file has no locale in it at all.
+ * same page indexed twice. Posts, the changelog and the legal pages are
+ * English only, so they have no locale here at all.
  */
 
 /** One entry per language a page exists in, cross-linked with the others. */
@@ -41,8 +41,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const fresh = released ? { lastModified: new Date(`${released}T00:00:00Z`) } : {}
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${siteConfig.url}/`, ...fresh, changeFrequency: "weekly", priority: 1 },
-    { url: `${siteConfig.url}/pricing`, ...fresh, changeFrequency: "weekly", priority: 0.9 },
+    ...localized("/", appLocales, { ...fresh, changeFrequency: "weekly", priority: 1 }),
+    ...localized("/pricing", appLocales, { ...fresh, changeFrequency: "weekly", priority: 0.9 }),
     // The index renders from the message files, so it exists in every language
     // that has one.
     ...localized("/docs", routing.locales, { ...fresh, changeFrequency: "weekly", priority: 0.8 }),

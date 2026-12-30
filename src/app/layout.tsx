@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next"
 import { Toaster } from "@/components/ui/sonner"
 import { NavigationOverlay } from "@/components/navigation-overlay"
 import { siteConfig } from "@/config/site"
+import { siteDescription, siteTagline } from "@/config/site-text"
 import { brandOverrideCss } from "@/config/brand"
 import { getLocale, getMessages } from "next-intl/server"
 import { NextIntlClientProvider } from "next-intl"
@@ -16,17 +17,20 @@ import "./globals.css"
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] })
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] })
 
-export const metadata: Metadata = {
-  // Absolute base for every relative URL in the metadata: without it the
-  // generated Open Graph image and canonical resolve against the request host,
-  // which on a preview deployment means a share preview advertising a
-  // throwaway domain.
-  metadataBase: new URL(siteConfig.url),
-  // `seoTitle` wins when set, so the words people search can lead the title
-  // without touching the tagline that reads on the page. Unset, nothing
-  // changes: the title stays "name | tagline".
-  title: siteConfig.seoTitle ?? `${siteConfig.name} | ${siteConfig.tagline}`,
-  description: siteConfig.description,
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale()
+  return {
+    // Absolute base for every relative URL in the metadata: without it the
+    // generated Open Graph image and canonical resolve against the request host,
+    // which on a preview deployment means a share preview advertising a
+    // throwaway domain.
+    metadataBase: new URL(siteConfig.url),
+    // `seoTitle` wins when set, so the words people search can lead the title
+    // without touching the tagline that reads on the page. Unset, nothing
+    // changes: the title stays "name | tagline".
+    title: siteConfig.seoTitle ?? `${siteConfig.name} | ${await siteTagline(locale)}`,
+    description: await siteDescription(locale),
+  }
 }
 
 // Applies the stored/system theme before first paint — inline and blocking
@@ -49,8 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Read from the request instead of hardcoded. This layout sits above
   // `[locale]` so it cannot take the segment as a param, but the locale is
   // already resolved when it renders. Outside the localized surface (dashboard,
-  // admin, sign-in) this returns the default locale, which is correct: those
-  // pages are not translated.
+  // admin, sign-in) it is the one the reader chose (src/i18n/preference.ts).
   const locale = await getLocale()
   return (
     // data-scroll-behavior: globals.css scrolls smoothly for the #section
@@ -71,9 +74,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {brandCss && <style dangerouslySetInnerHTML={{ __html: brandCss }} />}
         {/* Sits at the root, not inside `[locale]`, so that client components
             in the dashboard, the admin panel and the sign-in pages can read
-            translations too. Those areas are outside the locale prefix and
-            always render in the default locale, but their strings still live
-            in the message files rather than in the components.
+            translations too.
             Each area has its own provider with only the strings its client
             components read; this one keeps what the root layout, the 404 and
             the sign-in pages need (src/i18n/scopes.ts). */}

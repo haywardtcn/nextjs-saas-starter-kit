@@ -1,5 +1,6 @@
 import { siteConfig } from "@/config/site"
 import { pageMetadata } from "@/lib/metadata"
+import { UntranslatedNotice } from "@/components/language/untranslated-notice"
 import { isKitSite } from "@/config/kit"
 import { consentEnabled } from "@/lib/consent"
 
@@ -24,6 +25,8 @@ export default function CookiesPage() {
           Last updated: {new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
         </p>
 
+        <UntranslatedNotice className="mt-8" />
+
         <div className="mt-10 space-y-8 text-sm leading-7 text-muted-foreground">
           <div className="rounded-2xl border border-dashed border-border bg-muted/30 p-5">
             <p className="font-medium text-foreground">This is a placeholder.</p>
@@ -38,7 +41,8 @@ export default function CookiesPage() {
             <p>
               We only use <strong className="text-foreground">technical cookies</strong>, strictly
               necessary to operate the service: a session cookie that keeps you signed in. It is
-              set only when you sign in and removed when you sign out.
+              set only when you sign in and removed when you sign out. If you choose a language, or
+              open a page in one, a cookie remembers it for a year.
             </p>
           </div>
 

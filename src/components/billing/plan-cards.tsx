@@ -116,9 +116,6 @@ function ContactTierCard({ card, onYearly }: { card: ContactCardData; onYearly: 
   )
 }
 
-/** Names the toggle for anyone who reaches it without seeing the prices. */
-const intervalGroupLabel = "Billing interval"
-
 export function PlanCards({
   plans,
   currentPlanId,
@@ -170,7 +167,7 @@ export function PlanCards({
            on. Same markup classes, so nothing moves visually. */
         <div
           role="group"
-          aria-label={intervalGroupLabel}
+          aria-label={t("interval")}
           className="inline-flex h-10 items-center justify-center rounded-[var(--radius)] bg-muted p-1 text-muted-foreground"
         >
           {(["MONTH", "YEAR"] as const).map((value) => (
@@ -184,7 +181,7 @@ export function PlanCards({
                 interval === value && "bg-background text-foreground shadow-soft"
               )}
             >
-              {value === "MONTH" ? "Monthly" : "Yearly"}
+              {value === "MONTH" ? t("monthly") : t("yearly")}
             </button>
           ))}
         </div>
@@ -213,10 +210,10 @@ export function PlanCards({
                   <span className="text-4xl font-extrabold text-foreground">
                     {formatPrice(monthlyPrice)}
                   </span>
-                  <span className="ml-1.5 text-sm text-muted-foreground">/ month</span>
+                  <span className="ml-1.5 text-sm text-muted-foreground">{t("perMonth")}</span>
                   {tier.monthly && tier.yearly && (
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {active.interval === "YEAR" ? "billed yearly" : "billed monthly"}
+                      {active.interval === "YEAR" ? t("billedYearly") : t("billedMonthly")}
                     </p>
                   )}
                   {active.trialDays ? (
@@ -232,7 +229,7 @@ export function PlanCards({
               <CardFooter>
                 {ctaHref ? (
                   <Button asChild className="w-full">
-                    <Link href={ctaHref}>{`Choose ${base.name}`}</Link>
+                    <Link href={ctaHref}>{t("choose", { plan: base.name })}</Link>
                   </Button>
                 ) : (
                   <UpgradeButton
@@ -262,7 +259,7 @@ export function PlanCards({
                   <span className="text-4xl font-extrabold text-foreground">
                     {formatPrice(plan.price)}
                   </span>
-                  <span className="ml-1.5 text-sm text-muted-foreground">one time</span>
+                  <span className="ml-1.5 text-sm text-muted-foreground">{t("oneTime")}</span>
                 </div>
               </CardHeader>
               <CardContent className="flex-1">
@@ -271,7 +268,7 @@ export function PlanCards({
               <CardFooter>
                 {ctaHref ? (
                   <Button asChild className="w-full">
-                    <Link href={ctaHref}>{`Get ${plan.name}`}</Link>
+                    <Link href={ctaHref}>{t("get", { plan: plan.name })}</Link>
                   </Button>
                 ) : (
                   <UpgradeButton

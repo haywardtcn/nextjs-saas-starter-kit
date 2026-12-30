@@ -1,9 +1,9 @@
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { Badge } from "@/components/ui/badge"
 import type { ChangelogRelease } from "@/lib/changelog"
 
-function formatDate(iso: string) {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
+function formatDate(iso: string, locale: string) {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale, {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -40,6 +40,7 @@ export function ReleaseRow({
   children: React.ReactNode
 }) {
   const t = useTranslations("changelog")
+  const locale = useLocale()
   return (
     <div id={id} className="scroll-mt-24 grid grid-cols-1 gap-x-10 gap-y-4 md:grid-cols-[190px_minmax(0,1fr)]">
       {/* Below the header. */}
@@ -51,7 +52,7 @@ export function ReleaseRow({
           {latest && <Badge variant="secondary">{t("latest")}</Badge>}
         </div>
         <p className="mt-2.5 text-sm text-muted-foreground">
-          {release.date ? <time dateTime={release.date}>{formatDate(release.date)}</time> : t("unreleased")}
+          {release.date ? <time dateTime={release.date}>{formatDate(release.date, locale)}</time> : t("unreleased")}
         </p>
       </div>
 

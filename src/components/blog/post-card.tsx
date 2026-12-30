@@ -1,4 +1,5 @@
-import Link from "next/link"
+import { useLocale, useTranslations } from "next-intl"
+import { SiteLink as Link } from "@/components/language/site-link"
 import { Badge } from "@/components/ui/badge"
 import { categorySlug, formatPostDate, type Post } from "@/lib/blog"
 
@@ -7,6 +8,8 @@ import { categorySlug, formatPostDate, type Post } from "@/lib/blog"
  * Used in the blog index and category grids.
  */
 export function PostCard({ post }: { post: Post }) {
+  const t = useTranslations("blog")
+  const locale = useLocale()
   return (
     <article className="group flex flex-col">
       {/* Out of the tab order, and hidden from screen readers, because it is a
@@ -33,11 +36,11 @@ export function PostCard({ post }: { post: Post }) {
         )}
       </Link>
       <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-        <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+        <time dateTime={post.date}>{formatPostDate(post.date, locale)}</time>
         <Link href={`/blog/category/${categorySlug(post.category)}/`}>
           <Badge variant="secondary">{post.category}</Badge>
         </Link>
-        <span>{post.readingMinutes} min read</span>
+        <span>{t("readingTime", { minutes: post.readingMinutes })}</span>
       </div>
       <h2 className="mt-2 text-lg font-semibold tracking-tight text-foreground">
         <Link href={`/blog/${post.slug}/`} className="group-hover:text-primary">
