@@ -81,7 +81,7 @@ export function SidebarNav({
 }: {
   variant: keyof typeof menus
   showAdminLink?: boolean
-  /** The kit's manual, while developing and in the demo: see the layout. */
+  /** The kit's manual, while developing: see the layout. */
   showDevDocsLink?: boolean
 }) {
   const t = useTranslations("dashboard.nav")

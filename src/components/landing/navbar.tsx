@@ -1,6 +1,5 @@
 import { getTranslations } from "next-intl/server"
 import Link from "next/link"
-import { newTab } from "@/lib/new-tab"
 import { getCurrentUser } from "@/lib/auth"
 import { currentPlanName } from "@/lib/billing"
 import { Button } from "@/components/ui/button"
@@ -66,9 +65,7 @@ export async function Navbar() {
             </>
           ) : (
             <>
-              {/* Where the link goes decides the word: the demo has no account
-                  of yours to sign in to. */}
-              <Button asChild variant="ghost" size="sm" className="hidden xl:inline-flex"><Link href={siteConfig.links.demo ?? "/login"} {...newTab(siteConfig.links.demo)}>{siteConfig.links.demo ? t("demo") : t("signIn")}</Link></Button>
+              <Button asChild variant="ghost" size="sm" className="hidden xl:inline-flex"><Link href="/login">{t("signIn")}</Link></Button>
               {/* The star asks for GitHub's own gesture, so it wears the plain
                   grey outline of the site's secondary buttons instead of the
                   brand gradient, which stays for buying. A clone's "Get
@@ -91,11 +88,8 @@ export async function Navbar() {
             </>
           )}
           {/* `isKitSite` is not a NEXT_PUBLIC variable, so a client component
-              reads it as false: the choice is made here and handed down, the
-              same way `signInHref` already is. */}
+              reads it as false: the choice is made here and handed down. */}
           <MobileMenu
-            signInHref={siteConfig.links.demo ?? "/login"}
-            signInToDemo={!!siteConfig.links.demo}
             starHref={starHref}
             isAuthenticated={!!user}
           />

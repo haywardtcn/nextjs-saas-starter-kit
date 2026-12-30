@@ -23,7 +23,7 @@ import { BrandLoader } from "@/components/ui/spinner"
  *
  * Every other page change gets a thin bar across the top instead: the public
  * pages (docs, blog, changelog) and links that leave for another site in the
- * same tab, like the live demo. Those are rendered on request and take from a
+ * same tab. Those are rendered on request and take from a
  * quarter of a second to a few seconds on a cold start, and without a sign the
  * click looks lost. A bar, not the overlay: the page you are reading stays
  * readable while the next one comes.
@@ -135,7 +135,7 @@ function navigationKind(event: MouseEvent, anchor: HTMLAnchorElement): "overlay"
   if (anchor.hasAttribute("download")) return null
   const url = new URL(anchor.href, window.location.href)
   if (url.protocol !== "http:" && url.protocol !== "https:") return null
-  // Another site in this tab, like the demo: this page stays until it answers.
+  // Another site in this tab: this page stays until it answers.
   if (url.origin !== window.location.origin) return "bar"
   // Same page, or only the hash changes: nothing loads.
   if (url.pathname === window.location.pathname && url.search === window.location.search) return null

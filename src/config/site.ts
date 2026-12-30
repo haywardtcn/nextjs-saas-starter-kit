@@ -80,12 +80,6 @@ export const siteConfig = {
     x: process.env.NEXT_PUBLIC_X_URL || (isKitSite ? "https://x.com/openstarterkit" : null),
     /** Discord server invite: the footer icon and the docs link hide when unset. */
     discord: process.env.NEXT_PUBLIC_DISCORD_URL || (isKitSite ? "https://discord.gg/hpbTQ6h3pR" : null),
-    /**
-     * Live demo URL. When set, the sign-in link on the public pages points
-     * here instead of the local /login and reads "Demo": useful when this
-     * deployment is a marketing site and the demo runs elsewhere.
-     */
-    demo: process.env.NEXT_PUBLIC_DEMO_URL || null,
   },
 
   /**

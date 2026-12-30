@@ -29,9 +29,6 @@ const schema = z.object({
 const ok = () => NextResponse.json({ ok: true })
 
 export async function POST(req: Request) {
-  // The live demo shows the form but never writes or emails.
-  if (process.env.DEMO_MODE === "true") return ok()
-
   let body: unknown
   try {
     body = await req.json()

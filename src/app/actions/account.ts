@@ -119,10 +119,6 @@ export async function deleteAccount(formData: FormData) {
   const currentUser = await getCurrentUser()
   if (!currentUser) redirect("/login")
 
-  // A demo deployment runs on seeded accounts that a cron restores. Letting a
-  // visitor delete one would empty the showcase until the next reset.
-  if (process.env.DEMO_MODE === "true") redirect(`${SETTINGS}?error=demo`)
-
   const user = await prisma.user.findUnique({
     where: { id: currentUser.id },
     select: {
@@ -195,10 +191,6 @@ export async function deleteAccount(formData: FormData) {
 export async function changeEmail(formData: FormData) {
   const currentUser = await getCurrentUser()
   if (!currentUser) redirect("/login")
-
-  // Shared demo accounts, restored nightly: moving one would take the showcase
-  // with it until the reset.
-  if (process.env.DEMO_MODE === "true") redirect(`${SETTINGS}?error=demo`)
 
   const parsed = z
     .email()

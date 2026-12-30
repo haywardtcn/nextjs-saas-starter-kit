@@ -36,10 +36,6 @@ export async function GET() {
       version: siteConfig.version,
       commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null,
       environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? "unknown",
-      // Not a secret: a demo deployment announces itself with a banner anyway.
-      // It lets the release smoke expect the right thing about indexing rather
-      // than being told which mode it is looking at.
-      demo: process.env.DEMO_MODE === "true",
       schema,
       timestamp: new Date().toISOString(),
     },

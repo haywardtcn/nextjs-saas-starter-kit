@@ -185,8 +185,6 @@ export async function verifyTwoFactorBackupCode(formData: FormData) {
 // ─── Sign up ──────────────────────────────────────────────────────────────────
 
 export async function registerUser(formData: FormData) {
-  // The demo showcases this page with the form disabled; reject direct POSTs too.
-  if (process.env.DEMO_MODE === "true") redirect("/login")
   const parsed = signupSchema.safeParse({
     name: String(formData.get("name") ?? "").trim() || undefined,
     email: String(formData.get("email") ?? "")
@@ -234,8 +232,6 @@ export async function registerUser(formData: FormData) {
 // which is what the bump was imitating.
 
 export async function requestPasswordReset(formData: FormData) {
-  // The demo showcases this page with the form disabled; reject direct POSTs too.
-  if (process.env.DEMO_MODE === "true") redirect("/login")
   const parsed = emailSchema.safeParse(
     String(formData.get("email") ?? "")
       .trim()

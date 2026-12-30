@@ -2,8 +2,8 @@ import { getTranslations } from "next-intl/server"
 import type { ContactCardData } from "@/components/billing/plan-cards"
 import { siteConfig } from "@/config/site"
 
-// Example sales-led tier shown next to the seeded plans in demo mode (landing
-// and billing page). Not a Plan row: it has no self-serve price. Replace the
+// Example sales-led tier shown next to the seeded plans on the landing.
+// Not a Plan row: it has no self-serve price. Replace the
 // copy in the `enterprise` block of your message files with your own offer, or
 // drop the card entirely.
 //

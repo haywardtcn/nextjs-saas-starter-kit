@@ -42,7 +42,7 @@ export function ReleaseRow({
   const t = useTranslations("changelog")
   return (
     <div id={id} className="scroll-mt-24 grid grid-cols-1 gap-x-10 gap-y-4 md:grid-cols-[190px_minmax(0,1fr)]">
-      {/* Below the header, also when the demo banner makes it taller. */}
+      {/* Below the header. */}
       <div className="md:sticky md:top-[calc(var(--header-h,4.5rem)+2rem)] md:self-start">
         <div className="flex items-center gap-2.5">
           <span className="inline-block rounded-full px-4 py-1.5 text-lg font-bold tracking-tight text-primary-foreground shadow-soft [background-image:var(--gradient-brand)]">

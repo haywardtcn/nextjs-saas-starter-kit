@@ -3,7 +3,7 @@ title: Verifica in due passaggi
 description: I codici da un'app di autenticazione, i codici di backup e come far rientrare qualcuno.
 group: Autenticazione
 translated_from: two-factor.md
-source_checksum: 67ef0032da6a
+source_checksum: 5ea61c98f5ef
 ---
 
 # Verifica in due passaggi
@@ -19,7 +19,7 @@ Ogni account con una password può attivare un secondo fattore da Dashboard → 
 | Email e password | **Richiesto.** La password da sola non apre nessuna sessione |
 | Magic link | **Non viene proprio inviato** agli account con la verifica attiva |
 | Google / GitHub | **Non richiesto**: il provider lo fa già meglio |
-| Accesso dev / demo | Non richiesto, e l'account demo non può attivarla |
+| Accesso dev | Non richiesto |
 
 Tre di queste righe sono decisioni, non impostazioni predefinite, e ognuna merita una frase.
 
@@ -29,7 +29,7 @@ Tre di queste righe sono decisioni, non impostazioni predefinite, e ognuna merit
 
 **A chi entra con Google o GitHub non chiediamo un secondo fattore**, perché il secondo fattore dalla parte del provider è compito del provider, e lo fa meglio. Ma la metà automatica del collegamento degli account viene rifiutata per questi account: vedi [Collegare più account](./account-linking.md).
 
-**Gli accessi dev e demo** aprono una sessione senza verificare niente, quindi un controllo lì sorveglierebbe una porta senza serratura. A tenerli al sicuro è quello che li ha sempre tenuti al sicuro: dev è rifiutato fuori dallo sviluppo, demo esiste solo quando `DEMO_MODE` è attivo. In più l'account demo non può attivare la verifica in due passaggi, perché il ripristino notturno lascerebbe il visitatore successivo con un fattore che nessuno possiede.
+**L'accesso dev** apre una sessione senza verificare niente, quindi un controllo lì sorveglierebbe una porta senza serratura. A tenerlo al sicuro è quello che lo ha sempre tenuto al sicuro: è rifiutato fuori dallo sviluppo.
 
 ## Codici di backup
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach, afterEach } from "vitest"
+import { describe, expect, it, vi, beforeEach } from "vitest"
 import { APIError } from "better-auth/api"
 
 /**
@@ -72,18 +72,11 @@ const form = (email: string) => {
   return data
 }
 
-const demoMode = process.env.DEMO_MODE
-
 beforeEach(() => {
   vi.resetAllMocks()
   allowRateLimit.mockReturnValue(true)
   getCurrentUser.mockResolvedValue({ id: "u1", email: "old@example.com", role: "USER" })
   changeEmailApi.mockResolvedValue({ status: true })
-})
-
-afterEach(() => {
-  if (demoMode === undefined) delete process.env.DEMO_MODE
-  else process.env.DEMO_MODE = demoMode
 })
 
 describe("changeEmail", () => {
@@ -109,14 +102,6 @@ describe("changeEmail", () => {
   it("refuses the address the account already has, whatever its case", async () => {
     expect(await redirectOf(() => changeEmail(form("OLD@example.com")))).toBe(
       "/dashboard/settings?error=email-same"
-    )
-    expect(changeEmailApi).not.toHaveBeenCalled()
-  })
-
-  it("refuses on a demo deployment, where accounts are shared and reset nightly", async () => {
-    process.env.DEMO_MODE = "true"
-    expect(await redirectOf(() => changeEmail(form("new@example.com")))).toBe(
-      "/dashboard/settings?error=demo"
     )
     expect(changeEmailApi).not.toHaveBeenCalled()
   })

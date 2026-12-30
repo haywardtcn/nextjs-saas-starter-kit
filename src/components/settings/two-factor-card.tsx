@@ -40,11 +40,9 @@ import {
 export function TwoFactorCard({
   enabled,
   hasPassword,
-  isDemo,
 }: {
   enabled: boolean
   hasPassword: boolean
-  isDemo: boolean
 }) {
   const t = useTranslations("dashboard.settings.twoFactor")
   const [setupState, setupAction, setupPending] = useActionState<SetupState, FormData>(
@@ -62,10 +60,6 @@ export function TwoFactorCard({
 
   const error = setupState.error ?? confirmState.error ?? codesState.error
   const codes = setupState.setup?.backupCodes ?? codesState.backupCodes
-
-  if (isDemo) {
-    return <p className="text-sm text-muted-foreground">{t("demo")}</p>
-  }
 
   if (!enabled && !hasPassword) {
     return <p className="text-sm text-muted-foreground">{t("needsPassword")}</p>

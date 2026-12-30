@@ -10,8 +10,8 @@ import { Input } from "@/components/ui/input"
 /**
  * Inline waitlist signup (double opt-in, step 1). Posts to /api/newsletter,
  * which always answers a neutral 200: the UI says "check your inbox" without
- * revealing whether the address was already on the list. In demo mode the
- * form stays visible but disabled, like checkout.
+ * revealing whether the address was already on the list.
+ * `disabled` keeps the form visible while signups are closed.
  */
 export function WaitlistForm({
   source = "pricing-card",

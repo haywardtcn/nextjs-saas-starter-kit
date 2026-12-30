@@ -31,12 +31,7 @@ export default function ContactPage() {
             privacy policy can stay waitlist-only. */}
         {!isKitSite && (
           <div className="mt-10">
-            <ContactForm disabled={process.env.DEMO_MODE === "true"} />
-            {process.env.DEMO_MODE === "true" && (
-              <p className="mt-3 text-center text-xs text-muted-foreground">
-                {t("formsDisabled")}
-              </p>
-            )}
+            <ContactForm />
           </div>
         )}
       </div>

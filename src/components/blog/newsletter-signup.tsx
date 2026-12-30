@@ -31,8 +31,6 @@ export async function NewsletterSignup({ source }: { source?: string }) {
           source={source ? `post:${source}` : "post"}
           cta={t("cta")}
           note={t("note")}
-          disabled={process.env.DEMO_MODE === "true"}
-          disabledNote={t("disabledNote")}
         />
       </div>
     </aside>

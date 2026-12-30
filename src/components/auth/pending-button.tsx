@@ -5,7 +5,7 @@ import { Spinner } from "@/components/ui/spinner"
 
 /**
  * Submit button that shows a spinner while its parent form's server action
- * runs — OAuth redirects and demo sign-in take a moment, and a silent click
+ * runs — OAuth redirects take a moment, and a silent click
  * reads as broken.
  */
 export function PendingButton({

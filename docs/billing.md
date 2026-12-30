@@ -71,4 +71,4 @@ With test keys and the Stripe CLI: [Stripe webhooks](./stripe-webhooks.md#testin
 
 ## Without Stripe
 
-Everything degrades gracefully when `STRIPE_SECRET_KEY` is unset: the billing page renders with checkout buttons disabled, the invoice list explains itself, `recordUsage()` no-ops, and `/api/checkout` returns a clear 503. The promotion code and Stripe Tax switches have no effect without a key. Demo mode (`DEMO_MODE="true"`) disables checkout too, so the public demo can show the billing UI on seeded data without a Stripe account.
+Everything degrades gracefully when `STRIPE_SECRET_KEY` is unset: the billing page renders with checkout buttons disabled, the invoice list explains itself, `recordUsage()` no-ops, and `/api/checkout` returns a clear 503. The promotion code and Stripe Tax switches have no effect without a key.

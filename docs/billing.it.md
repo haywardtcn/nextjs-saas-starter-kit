@@ -4,7 +4,7 @@ description: Il modello dei dati, gli abbonamenti, i livelli di prezzo e cosa ha
 group: Pagamenti
 group_description: Abbonamenti, prove gratuite, pagamenti una tantum e a consumo, tasse e webhook di Stripe.
 translated_from: billing.md
-source_checksum: e95b50141423
+source_checksum: 97b723bc2e60
 ---
 
 # Pagamenti e abbonamenti
@@ -80,4 +80,4 @@ Con le chiavi di test e la Stripe CLI: [Webhook di Stripe](./stripe-webhooks.md#
 
 ## Senza Stripe
 
-Tutto degrada con eleganza quando `STRIPE_SECRET_KEY` non è impostata: la pagina dei pagamenti rende con i pulsanti di checkout disattivati, la lista delle fatture si spiega da sola, `recordUsage()` non fa nulla, e `/api/checkout` risponde con un 503 chiaro. Gli interruttori dei codici promozionali e di Stripe Tax non hanno effetto senza una chiave. Anche la modalità demo (`DEMO_MODE="true"`) disattiva il checkout, così la demo pubblica può mostrare l'interfaccia dei pagamenti su dati di esempio senza un account Stripe.
+Tutto degrada con eleganza quando `STRIPE_SECRET_KEY` non è impostata: la pagina dei pagamenti rende con i pulsanti di checkout disattivati, la lista delle fatture si spiega da sola, `recordUsage()` non fa nulla, e `/api/checkout` risponde con un 503 chiaro. Gli interruttori dei codici promozionali e di Stripe Tax non hanno effetto senza una chiave.

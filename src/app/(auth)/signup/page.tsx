@@ -1,12 +1,10 @@
 import Link from "next/link"
-import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { registerUser } from "@/app/actions/auth"
 import { LogoMark } from "@/components/logo"
 import { PendingButton } from "@/components/auth/pending-button"
 import { AuthNotice } from "@/components/auth/auth-notice"
 import { Input } from "@/components/ui/input"
-import { siteConfig } from "@/config/site"
 import { emailEnabled } from "@/lib/email-transport"
 
 export default async function SignupPage({
@@ -19,13 +17,6 @@ export default async function SignupPage({
   // An unknown code must not throw: the query string is user controlled, so a
   // key that does not exist falls back to the generic message.
   const errorMessage = error ? (t.has(`errors.${error}`) ? t(`errors.${error}`) : t("errors.generic")) : null
-
-  // On the public demo the page stays visible as a showcase, but the form is
-  // disabled: the demo has no email service attached and runs on shared
-  // fixture accounts.
-  const isDemo = process.env.DEMO_MODE === "true"
-  // Marketing deployments delegate auth to the demo deployment.
-  if (!isDemo && siteConfig.links.demo) redirect(siteConfig.links.demo)
 
   const hasEmailService = emailEnabled()
 
@@ -42,24 +33,7 @@ export default async function SignupPage({
           </p>
         </div>
 
-        {isDemo && (
-          <AuthNotice>
-            {t("demoNotice")}{" "}
-            {t.rich("demoNoticeExtra", {
-              resend: (chunks) => (
-                <a
-                  href="https://resend.com"
-                  className="underline underline-offset-2"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {chunks}
-                </a>
-              ),
-            })}
-          </AuthNotice>
-        )}
-        {!isDemo && !hasEmailService && (
+        {!hasEmailService && (
           <AuthNotice>
             {t.rich("noEmailService", {
               code: (chunks) => <code>{chunks}</code>,
@@ -74,8 +48,8 @@ export default async function SignupPage({
         )}
 
         <form action={registerUser} className="flex flex-col gap-3">
-          <Input name="name" type="text" placeholder={t("namePlaceholder")} autoComplete="name" maxLength={100} disabled={isDemo} className="h-12 rounded-full px-4" />
-          <Input name="email" type="email" placeholder={t("emailPlaceholder")} autoComplete="email" required disabled={isDemo} className="h-12 rounded-full px-4" />
+          <Input name="name" type="text" placeholder={t("namePlaceholder")} autoComplete="name" maxLength={100} className="h-12 rounded-full px-4" />
+          <Input name="email" type="email" placeholder={t("emailPlaceholder")} autoComplete="email" required className="h-12 rounded-full px-4" />
           <Input
             name="password"
             type="password"
@@ -84,11 +58,9 @@ export default async function SignupPage({
             required
             minLength={8}
             maxLength={72}
-            disabled={isDemo}
             className="h-12 rounded-full px-4"
           />
           <PendingButton
-            disabled={isDemo}
             className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-all hover:-translate-y-0.5 hover:shadow-soft disabled:pointer-events-none disabled:opacity-45"
           >
             {t("submit")}

@@ -1,5 +1,4 @@
 import Link from "next/link"
-import { newTab } from "@/lib/new-tab"
 import {
   ArrowDown,
   Sparkles,
@@ -53,6 +52,7 @@ const mockBars = [38, 52, 45, 63, 58, 74, 69, 85, 78, 92, 88, 100]
 export function Hero() {
   const t = useTranslations("hero")
   const tm = useTranslations("hero.mock")
+  const tNav = useTranslations("nav")
   // Explicit split when the message provides one, otherwise derive it from
   // the tagline with the last word gradient-accented.
   const words = siteConfig.tagline.split(" ")
@@ -114,7 +114,7 @@ export function Hero() {
             </a>
           </Button>
           <Button asChild variant="outline" size="xl">
-            <Link href={siteConfig.links.demo ?? "/login"} {...newTab(siteConfig.links.demo)}>Live demo</Link>
+            <Link href="/login">{tNav("signIn")}</Link>
           </Button>
         </div>
 

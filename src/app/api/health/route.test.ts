@@ -21,7 +21,6 @@ afterEach(() => {
 
 beforeEach(() => {
   delete process.env.VERCEL_GIT_COMMIT_SHA
-  delete process.env.DEMO_MODE
 })
 
 describe("GET /api/health", () => {
@@ -36,13 +35,6 @@ describe("GET /api/health", () => {
 
     process.env.VERCEL_GIT_COMMIT_SHA = "0123456789abcdef"
     expect((await read()).commit).toBe("0123456")
-  })
-
-  it("tells the smoke test whether this deployment is the demo", async () => {
-    expect((await read()).demo).toBe(false)
-
-    process.env.DEMO_MODE = "true"
-    expect((await read()).demo).toBe(true)
   })
 
   it("reports whether the database has every migration this build ships", async () => {

@@ -4,7 +4,7 @@ description: Magic link, email e password, sessioni e cambio dell'indirizzo emai
 group: Autenticazione
 group_description: Accesso con Google, GitHub, magic link e password, verifica in due passaggi, sessioni e limiti.
 translated_from: authentication.md
-source_checksum: c247ba89add9
+source_checksum: 15de9d4ee405
 ---
 
 # Autenticazione
@@ -20,8 +20,6 @@ Il kit offre quattro modi per accedere, tutti collegati alla stessa riga `User`,
 
 
 Sopra a ognuno di questi, un account con una password può richiedere un **secondo fattore**: vedi [Verifica in due passaggi](./two-factor.md), che dice anche quale dei quattro modi di entrare lo chiede e quale no.
-Un deploy dimostrativo pubblico (`DEMO_MODE="true"`) sostituisce tutto questo con account condivisi a un clic. Le pagine di registrazione e di reset della password restano visibili come vetrina, ma i loro moduli sono disattivati, con un avviso che spiega perché, e anche le server action rifiutano gli invii in demo: così nessun visitatore può far partire email o creare account dalla tua demo.
-
 ## Magic link
 
 La pagina di accesso manda un link monouso («Email me a sign-in link»). Sotto c'è il plugin magic link di Better Auth con un `sendMagicLink` personalizzato, così l'email usa lo stesso modello con il tuo marchio delle transazionali (`src/lib/email.ts`). I link valgono 15 minuti e si consumano al primo uso. Cliccare il link imposta anche `emailVerified` sull'utente.
@@ -53,8 +51,6 @@ La lista viene letta dalle tue righe `Session` con Prisma, non tramite `listSess
 Altri due dettagli vale la pena conoscerli. Quello che il browser invia è l'**id della sessione** di `revokeSession`, mai il token: il token è la credenziale, e una pagina che lo stampa consegna una sessione funzionante a qualsiasi cosa sappia leggere il DOM o uno screenshot. E la riga del dispositivo è una lettura dello user agent (`src/lib/user-agent.ts`), che è una stringa scelta liberamente dal client: serve a far riconoscere a qualcuno il proprio portatile, non a dimostrare niente.
 
 La sessione corrente non si chiude dalla lista, perché il bottone per farlo si chiama "Log out" ed esiste già.
-
-**In una demo pubblica** (`DEMO_MODE="true"`) gli account sono condivisi, quindi la lista contiene le sessioni di tutti i visitatori. Restano, perché vedere altre persone nella demo è proprio il punto, ma solo la tua riga ha l'indirizzo completo: le altre ne mostrano la prima metà (`203.0.•••.•••`, i primi due gruppi di un IPv6), tagliata sul server così l'indirizzo completo non arriva mai alla pagina, con quanto tempo fa al posto del minuto. Una riga in cima conta le persone entrate nell'ultima ora, e chiudere le sessioni è disattivato, nella pagina e nelle due azioni, perché disconnetterebbe uno sconosciuto. La pagina di accesso della demo lo dice, con il link all'informativa sulla privacy.
 
 ## Cambiare il proprio indirizzo email
 

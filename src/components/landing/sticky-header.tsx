@@ -3,15 +3,12 @@
 import { useEffect, useRef } from "react"
 
 /**
- * The banner and the navbar, pinned to the top, publishing their own height
+ * The navbar, pinned to the top, publishing their own height
  * as `--header-h`.
  *
  * Anything that has to sit *under* a sticky header needs to know how tall it
- * is, and here that is not a constant: the demo banner is there only when
- * `DEMO_MODE` is on, and it wraps to two lines on a narrow screen. A number
- * written into a class would be right on one deployment and wrong on the
- * other, and wrong in a way that looks like a small misalignment rather than
- * a bug, so nobody would chase it.
+ * is, and a number written into a class goes wrong as soon as the header changes:
+ * a small misalignment rather than a visible bug, so nobody would chase it.
  *
  * The docs rails read the variable to know where to stop. Everything else
  * ignores it.

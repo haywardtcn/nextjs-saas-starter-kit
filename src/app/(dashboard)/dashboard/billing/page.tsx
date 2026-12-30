@@ -8,7 +8,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ManageBillingButton } from "@/components/billing/manage-billing-button"
 import { SubscriptionStatusBadge } from "@/components/billing/subscription-status-badge"
 import { PlanCards, type PlanCardData } from "@/components/billing/plan-cards"
-import { exampleEnterpriseCard } from "@/components/billing/enterprise-card"
 import { CheckoutStatusToast } from "@/components/billing/checkout-status-toast"
 
 // Invoice statuses come from Stripe as stable codes, like subscription ones;
@@ -28,10 +27,9 @@ async function getInvoices(customerId: string | null) {
 
 // Read live from Stripe, like the invoices. A discount is Stripe's to end (a
 // repeating coupon runs out, or you remove it from the dashboard), and a copy
-// in the database would go stale without a webhook of its own. Skipped in demo
-// mode, whose subscriptions exist only in the seed.
+// in the database would go stale without a webhook of its own.
 async function getDiscounts(stripeSubscriptionId: string | null): Promise<DiscountSummary[]> {
-  if (!stripeSubscriptionId || !process.env.STRIPE_SECRET_KEY || process.env.DEMO_MODE === "true") return []
+  if (!stripeSubscriptionId || !process.env.STRIPE_SECRET_KEY) return []
   try {
     const { stripe } = await import("@/lib/stripe")
     const subscription = await stripe.subscriptions.retrieve(stripeSubscriptionId, {
@@ -68,16 +66,12 @@ export default async function BillingPage() {
 
   // Metered plans are excluded from the grid: they exist for the usage-based
   // example (docs/billing.md) and would be confusing as a self-serve card.
-  // In demo mode the one-time plan is excluded too: the grid mirrors the
-  // Starter / Pro / Enterprise triad of the demo landing.
-  const isDemo = process.env.DEMO_MODE === "true"
   const planRows =
     entitlement.kind === "free"
       ? await prisma.plan.findMany({
         where: {
           isActive: true,
           meterEventName: null,
-          ...(isDemo ? { interval: { not: "ONE_TIME" as const } } : {}),
         },
         orderBy: { price: "asc" },
       })
@@ -97,10 +91,8 @@ export default async function BillingPage() {
     features: p.features,
     trialDays: trialDaysFor(p, hasHadSubscription),
   }))
-  const checkoutDisabled = isDemo || !process.env.STRIPE_SECRET_KEY
-  const disabledNote = isDemo
-    ? t("checkoutDisabledDemo")
-    : t("checkoutDisabledStripe")
+  const checkoutDisabled = !process.env.STRIPE_SECRET_KEY
+  const disabledNote = t("checkoutDisabledStripe")
 
   const longDate = (date: Date) =>
     format.dateTime(new Date(date), { year: "numeric", month: "long", day: "numeric" })
@@ -214,7 +206,6 @@ export default async function BillingPage() {
             plans={plans}
             checkoutDisabled={checkoutDisabled}
             disabledNote={disabledNote}
-            contactCard={isDemo ? await exampleEnterpriseCard() : undefined}
           />
         </div>
       )}

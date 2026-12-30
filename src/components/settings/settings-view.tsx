@@ -38,7 +38,6 @@ const MESSAGE_IS_ERROR: Record<string, boolean> = {
   // Not an error: a sign-in that spent a backup code and says so.
   "backup-used": false,
   "last-method": true,
-  demo: true,
   confirm: true,
   subscription: true,
   "last-admin": true,
@@ -252,7 +251,6 @@ export async function SettingsView({
           <TwoFactorCard
             enabled={user.twoFactorEnabled}
             hasPassword={hasPassword}
-            isDemo={process.env.DEMO_MODE === "true"}
           />
         </CardContent>
       </Card>

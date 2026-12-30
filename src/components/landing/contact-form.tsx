@@ -13,14 +13,8 @@ const initialState: ContactState = { status: "idle" }
 /**
  * Contact form: name (optional), email and message, posted to the
  * sendContactRequest server action (Zod + honeypot + rate limit).
- *
- * On a demo deployment `disabled` switches every field and the button off:
- * the form is fully visible, so visitors see what it looks like, but nothing
- * can be typed or sent and no personal data is ever collected. The server
- * action short-circuits in demo mode too, so it holds even if the attribute
- * is stripped in the browser.
  */
-export function ContactForm({ disabled = false }: { disabled?: boolean }) {
+export function ContactForm() {
   const t = useTranslations("contactForm")
   const [state, formAction, pending] = useActionState(sendContactRequest, initialState)
 
@@ -48,7 +42,7 @@ export function ContactForm({ disabled = false }: { disabled?: boolean }) {
           <label htmlFor="contact-name" className="mb-1.5 block text-sm font-medium text-foreground">
             {t.rich("name", { opt: (c) => <span className="text-muted-foreground">{c}</span> })}
           </label>
-          <Input id="contact-name" name="name" placeholder={t("namePlaceholder")} disabled={disabled || pending} />
+          <Input id="contact-name" name="name" placeholder={t("namePlaceholder")} disabled={pending} />
         </div>
         <div>
           <label htmlFor="contact-email" className="mb-1.5 block text-sm font-medium text-foreground">
@@ -60,7 +54,7 @@ export function ContactForm({ disabled = false }: { disabled?: boolean }) {
             type="email"
             required
             placeholder={t("emailPlaceholder")}
-            disabled={disabled || pending}
+            disabled={pending}
           />
         </div>
       </div>
@@ -75,7 +69,7 @@ export function ContactForm({ disabled = false }: { disabled?: boolean }) {
           minLength={10}
           rows={5}
           placeholder={t("messagePlaceholder")}
-          disabled={disabled || pending}
+          disabled={pending}
           className="flex w-full rounded-[var(--radius)] border border-border bg-secondary px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
         />
       </div>
@@ -92,7 +86,7 @@ export function ContactForm({ disabled = false }: { disabled?: boolean }) {
           </Link>
           .
         </p>
-        <Button type="submit" variant="gradient" disabled={disabled || pending}>
+        <Button type="submit" variant="gradient" disabled={pending}>
           {pending ? t("sending") : t("submit")}
         </Button>
       </div>

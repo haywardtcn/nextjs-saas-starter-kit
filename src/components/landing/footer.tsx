@@ -1,5 +1,4 @@
 import Link from "next/link"
-import { newTab } from "@/lib/new-tab"
 import { GithubIcon } from "@/components/icons/github"
 import { DiscordIcon } from "@/components/icons/discord"
 import { PoweredBy } from "@/components/powered-by"
@@ -24,17 +23,17 @@ function XIcon() {
 
 export function Footer() {
   const t = useTranslations("footer")
+  const tNav = useTranslations("nav")
   const orgUrl = siteConfig.links.githubOrg ?? siteConfig.links.github
   // The footer signup collects addresses from every page on its own, so it
   // stays off until WAITLIST_ENABLED="true": set it once your real privacy
   // policy is live (the one that ships is a placeholder). It also needs an
   // email provider, or the visitor would be told to check an inbox that never
-  // receives anything. The demo shows it disabled, like every form there. The
+  // receives anything. The
   // kit's own site keeps it visible and disabled until the gate opens.
-  const isDemo = process.env.DEMO_MODE === "true"
   const waitlistOn = process.env.WAITLIST_ENABLED === "true"
-  const showSignup = isDemo || isKitSite || (waitlistOn && emailEnabled())
-  const signupDisabled = isDemo || !waitlistOn
+  const showSignup = isKitSite || (waitlistOn && emailEnabled())
+  const signupDisabled = !waitlistOn
   return (
     <footer className="border-t border-border bg-muted/30 pt-12">
       <div className="mx-auto max-w-6xl px-6 lg:px-12">
@@ -101,7 +100,7 @@ export function Footer() {
               <li><Link href="/docs" className="transition-colors hover:text-foreground">{t("docs")}</Link></li>
               <li><Link href="/blog" className="transition-colors hover:text-foreground">{t("blog")}</Link></li>
               <li><Link href="/changelog" className="transition-colors hover:text-foreground">{t("changelog")}</Link></li>
-              <li><Link href={siteConfig.links.demo ?? "/login"} {...newTab(siteConfig.links.demo)} className="transition-colors hover:text-foreground">Demo</Link></li>
+              <li><Link href="/login" className="transition-colors hover:text-foreground">{tNav("signIn")}</Link></li>
             </ul>
           </div>
 

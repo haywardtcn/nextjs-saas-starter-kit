@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth"
 import { prismaAdapter } from "@better-auth/prisma-adapter"
-import { createAuthEndpoint, createAuthMiddleware, APIError } from "better-auth/api"
+import { createAuthEndpoint, APIError } from "better-auth/api"
 import { setSessionCookie } from "better-auth/cookies"
 import { magicLink, twoFactor } from "better-auth/plugins"
 import { z } from "zod"
@@ -12,32 +12,20 @@ import { generateBackupCodes } from "@/lib/backup-codes"
 import { refusesAutomaticLink } from "@/lib/account-linking"
 import { refusesEmailOnlySession } from "@/lib/email-only-sign-in"
 import { checkRateLimit } from "@/lib/rate-limit"
-import { blockedOnDemo } from "@/lib/demo-api-paths"
 import { cleanDisplayName } from "@/lib/display-name"
 import { siteConfig } from "@/config/site"
 import { emailEnabled } from "@/lib/email-transport"
 import { enabledOAuthProviders, oauthCredentials } from "@/lib/oauth-providers"
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Fixture sign-ins: dev and demo.
+// Dev sign-in.
 //
-// Both open a session WITHOUT verifying any credential. Auth.js allowed that
-// from a Credentials provider's `authorize`; Better Auth has no provider that
-// bends the same way, so each becomes a small plugin with an endpoint of its
-// own. The endpoint does what `authorize` used to do, then creates the session
-// itself instead of returning a user and letting the library do it.
+// It opens a session WITHOUT verifying any credential, so it is a small plugin
+// with an endpoint of its own that creates the session itself.
 //
-// They are separate rather than sharing a factory on purpose: deleting one is
-// deleting one block.
-//
-// NEITHER ASKS FOR A SECOND FACTOR, and that is a decision rather than an
-// oversight. Both open a session without verifying anything, so a 2FA check
-// bolted on here would be guarding a door that has no lock: whoever can reach
-// the endpoint has already passed. What keeps them safe is what always kept
-// them safe — dev is refused outside development, demo only exists when
-// DEMO_MODE is on — and on top of that the demo account is not allowed to turn
-// 2FA on at all (src/app/actions/two-factor.ts), because the nightly reset
-// would strand the next visitor with a factor nobody holds.
+// IT DOES NOT ASK FOR A SECOND FACTOR, and that is a decision rather than an
+// oversight: a 2FA check bolted on here would be guarding a door that has no
+// lock. What keeps it safe is that it is refused outside development.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -66,50 +54,6 @@ const devLogin = () =>
               name: "Dev Admin",
               emailVerified: true,
               role: "ADMIN",
-            },
-          })
-
-          const session = await ctx.context.internalAdapter.createSession(user.id)
-          await setSessionCookie(ctx, { session, user })
-          return ctx.json({ ok: true })
-        }
-      ),
-    },
-  }) satisfies BetterAuthPlugin
-
-/**
- * Demo sign-in: one click into a shared fixture account, for a public demo
- * deployment (isolated database, fake seeded data). Only active when
- * DEMO_MODE="true"; never enable it on a deployment with real users.
- *
- * Note for the 2.0: sessions now live in the database, so every demo visitor
- * leaves a row in Session. The nightly reset must clear those too.
- */
-const demoLogin = () =>
-  ({
-    id: "demo-login",
-    endpoints: {
-      demoSignIn: createAuthEndpoint(
-        "/demo-login/sign-in",
-        { method: "POST", body: z.object({ role: z.string().optional() }) },
-        async (ctx) => {
-          if (process.env.DEMO_MODE !== "true") {
-            throw new APIError("NOT_FOUND")
-          }
-          const asAdmin = ctx.body.role === "admin"
-          const email = asAdmin ? "demo-admin@example.com" : "demo-user@example.com"
-
-          const user = await prisma.user.upsert({
-            where: { email },
-            // Re-assert the role on every sign-in: a previous visitor may have
-            // promoted the shared user account from the admin panel. Reset the
-            // checklist dismissal too, so every demo visitor sees "Get started".
-            update: { role: asAdmin ? "ADMIN" : "USER", onboardingDismissedAt: null },
-            create: {
-              email,
-              name: asAdmin ? "Demo Admin" : "Demo User",
-              emailVerified: true,
-              role: asAdmin ? "ADMIN" : "USER",
             },
           })
 
@@ -318,19 +262,6 @@ export const auth = betterAuth({
   // until now ended on a stranger's page.
   onAPIError: { errorURL: "/login" },
 
-  // On a public demo, the endpoints its server actions refuse are refused over
-  // HTTP too. Which ones and why: src/lib/demo-api-paths.ts. Calls from the
-  // kit's own server code carry no incoming request and pass, so the sessions
-  // card keeps working with its masked addresses.
-  hooks: {
-    before: createAuthMiddleware(async (ctx) => {
-      if (process.env.DEMO_MODE !== "true" || !ctx.request) return
-      if (blockedOnDemo(ctx.path)) {
-        throw new APIError("FORBIDDEN", { message: "Not available on the demo." })
-      }
-    }),
-  },
-
   databaseHooks: {
     user: {
       // The forms refuse a name over 100 characters or with a web address in
@@ -449,7 +380,6 @@ export const auth = betterAuth({
       },
     }),
     ...(process.env.NODE_ENV === "development" ? [devLogin()] : []),
-    ...(process.env.DEMO_MODE === "true" ? [demoLogin()] : []),
     // MUST stay last. Server actions cannot set cookies the way a route
     // handler does, so without this a sign-in from an action succeeds, returns
     // a session, and sets nothing: the user lands on the dashboard signed out.
