@@ -1098,7 +1098,8 @@
   "common": {
     "close": "Close",
     "starOnGitHub": "Star on GitHub",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "notifications": "Notifications"
   },
   "theme": {
     "title": "Theme",

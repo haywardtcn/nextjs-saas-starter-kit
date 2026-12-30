@@ -7,7 +7,7 @@ import { NavigationOverlay } from "@/components/navigation-overlay"
 import { siteConfig } from "@/config/site"
 import { siteDescription, siteTagline } from "@/config/site-text"
 import { brandOverrideCss } from "@/config/brand"
-import { getLocale, getMessages } from "next-intl/server"
+import { getLocale, getMessages, getTranslations } from "next-intl/server"
 import { NextIntlClientProvider } from "next-intl"
 import { CookieBanner } from "@/components/consent/cookie-banner"
 import { isKitSite } from "@/config/kit"
@@ -55,6 +55,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // already resolved when it renders. Outside the localized surface (dashboard,
   // admin, sign-in) it is the one the reader chose (src/i18n/preference.ts).
   const locale = await getLocale()
+  const tCommon = await getTranslations("common")
   return (
     // data-scroll-behavior: globals.css scrolls smoothly for the #section
     // links, and since Next 16 the router only switches that off during a
@@ -86,7 +87,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               The policy link is decided here because KIT_SITE is server-only. */}
           <CookieBanner policyHref={isKitSite ? "/privacy#cookies" : "/cookies"} />
         </NextIntlClientProvider>
-        <Toaster />
+        <Toaster containerAriaLabel={tCommon("notifications")} />
         {/* Vercel Analytics, unless this deployment says otherwise. It ships
             mounted because that is the useful default on Vercel, and it can be
             turned off without editing the layout: a kit that sends data from

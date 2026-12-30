@@ -884,7 +884,8 @@
   "common": {
     "close": "關閉",
     "starOnGitHub": "在 GitHub 加星",
-    "breadcrumb": "頁面路徑"
+    "breadcrumb": "頁面路徑",
+    "notifications": "通知"
   },
   "theme": {
     "title": "主題",
