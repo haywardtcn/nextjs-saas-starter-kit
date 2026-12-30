@@ -12,6 +12,7 @@ import { generateBackupCodes } from "@/lib/backup-codes"
 import { refusesAutomaticLink } from "@/lib/account-linking"
 import { refusesEmailOnlySession } from "@/lib/email-only-sign-in"
 import { checkRateLimit } from "@/lib/rate-limit"
+import { dropUnprovenAccess } from "@/lib/unproven-access"
 import { cleanDisplayName } from "@/lib/display-name"
 import { siteConfig } from "@/config/site"
 import { emailEnabled } from "@/lib/email-transport"
@@ -64,6 +65,14 @@ const devLogin = () =>
       ),
     },
   }) satisfies BetterAuthPlugin
+
+async function welcome(user: { email: string; name?: string | null }) {
+  if (!emailEnabled()) return
+  const { sendWelcomeEmail } = await import("@/lib/email")
+  // Awaited for the same reason as the webhook emails: nothing guarantees a
+  // promise left running after the response finishes.
+  await sendWelcomeEmail(user.email, user.name ?? "").catch(console.error)
+}
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
@@ -203,6 +212,9 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
+    // No session until the address is verified. Only when email is configured:
+    // without it no link could ever arrive and nobody could sign in.
+    requireEmailVerification: emailEnabled(),
     minPasswordLength: 8,
     // bcrypt only considers the first 72 bytes; reject longer input instead of
     // silently truncating it.
@@ -242,15 +254,22 @@ export const auth = betterAuth({
 
 
   emailVerification: {
-    // The 1.x sign-up flow sent a magic link and let the click double as
-    // verification. Here the library sends its own verification email, which
-    // is the same idea without the trick. Only when email is configured: with
-    // no key there is nothing to send and sign-up still completes.
+    // Only when email is configured: with no key there is nothing to send and
+    // sign-up still completes.
     sendOnSignUp: emailEnabled(),
+    // The right password on an unverified account gets a fresh link instead of
+    // a dead end: the first one lasts an hour.
+    sendOnSignIn: emailEnabled(),
     autoSignInAfterVerification: true,
+    // Also the second hop of a change of address (`user.changeEmail`).
     sendVerificationEmail: async ({ user, url }) => {
-      const { sendMagicLinkEmail } = await import("@/lib/email")
-      await sendMagicLinkEmail(user.email, url)
+      const { sendVerificationEmail } = await import("@/lib/email")
+      await sendVerificationEmail(user.email, url)
+    },
+    // Runs on the first verification only, never on a change of address.
+    beforeEmailVerification: async (user, request) => {
+      await dropUnprovenAccess(user.id, request)
+      await welcome(user)
     },
   },
 
@@ -284,13 +303,11 @@ export const auth = betterAuth({
           const name = cleaned || (user.email ?? "").split("@")[0]
           if (name !== user.name) return { data: { ...user, name } }
         },
+        // Google, GitHub and the magic link arrive verified. A sign-up with a
+        // password is welcomed once the address is confirmed, not before:
+        // until then it may belong to somebody who never heard of this site.
         after: async (user) => {
-          if (user.email && emailEnabled()) {
-            const { sendWelcomeEmail } = await import("@/lib/email")
-            // Awaited for the same reason as the webhook emails: nothing
-            // guarantees a promise left running after the response finishes.
-            await sendWelcomeEmail(user.email, user.name ?? "").catch(console.error)
-          }
+          if (user.emailVerified) await welcome(user)
         },
       },
     },

@@ -14,6 +14,8 @@ import { APIError } from "better-auth/api"
 
 const signInEmail = vi.fn()
 const signInMagicLink = vi.fn()
+const signUpEmail = vi.fn()
+const sendVerificationEmail = vi.fn()
 const verifyTOTP = vi.fn()
 const verifyBackupCode = vi.fn()
 const findUnique = vi.fn()
@@ -24,12 +26,18 @@ vi.mock("@/auth", () => ({
     api: {
       signInEmail: (...a: unknown[]) => signInEmail(...a),
       signInMagicLink: (...a: unknown[]) => signInMagicLink(...a),
+      signUpEmail: (...a: unknown[]) => signUpEmail(...a),
+      sendVerificationEmail: (...a: unknown[]) => sendVerificationEmail(...a),
       verifyTOTP: (...a: unknown[]) => verifyTOTP(...a),
       verifyBackupCode: (...a: unknown[]) => verifyBackupCode(...a),
     },
   },
 }))
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }))
+const setCookie = vi.fn()
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers(),
+  cookies: async () => ({ set: (...a: unknown[]) => setCookie(...a) }),
+}))
 vi.mock("@/lib/prisma", () => ({
   prisma: { user: { findUnique: (...a: unknown[]) => findUnique(...a) } },
 }))
@@ -37,6 +45,9 @@ vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: (...a: unknown[]) => allowRateLimit(...a),
   rateLimitKeyFromIp: async (scope: string) => `${scope}:test`,
 }))
+
+const emailOn = vi.fn()
+vi.mock("@/lib/email-transport", () => ({ emailEnabled: () => emailOn() }))
 
 // redirect() works by throwing, which is exactly what the actions rely on.
 // Reproducing that here is what makes "returns before sending" testable.
@@ -49,6 +60,7 @@ vi.mock("next/navigation", () => ({
 const {
   signInWithPassword,
   signInWithMagicLink,
+  registerUser,
   verifyTwoFactorCode,
   verifyTwoFactorBackupCode,
 } = await import("./auth")
@@ -124,8 +136,63 @@ describe("signInWithPassword", () => {
   it("lowercases and trims the address before handing it over", async () => {
     await redirectOf(() => signInWithPassword(form({ email: "  A@B.CO  ", password: "pw" })))
     expect(signInEmail).toHaveBeenCalledWith(
-      expect.objectContaining({ body: { email: "a@b.co", password: "pw" } })
+      expect.objectContaining({ body: { email: "a@b.co", password: "pw", callbackURL: "/verified" } })
     )
+  })
+})
+
+describe("signInWithPassword, address not verified yet", () => {
+  const unverified = new APIError("FORBIDDEN", { code: "EMAIL_NOT_VERIFIED", message: "Email not verified" })
+
+  it("says so, and marks the browser as one that knows the password", async () => {
+    signInEmail.mockRejectedValue(unverified)
+    findUnique.mockResolvedValue({ id: "u1" })
+    expect(await redirectOf(() => signInWithPassword(form({ email: "a@b.co", password: "pw" })))).toBe(
+      "/login?error=unverified"
+    )
+    expect(setCookie).toHaveBeenCalledWith("signup-proof", "u1", expect.objectContaining({ httpOnly: true, sameSite: "lax" }))
+  })
+
+  it("leaves no proof after a wrong password", async () => {
+    signInEmail.mockRejectedValue(new APIError("UNAUTHORIZED", { message: "nope" }))
+    await redirectOf(() => signInWithPassword(form({ email: "a@b.co", password: "pw" })))
+    expect(setCookie).not.toHaveBeenCalled()
+  })
+})
+
+describe("registerUser", () => {
+  const signup = () => registerUser(form({ name: "", email: "a@b.co", password: "long enough" }))
+
+  beforeEach(() => {
+    emailOn.mockReturnValue(true)
+    findUnique.mockResolvedValue(null)
+    signUpEmail.mockResolvedValue({ token: null, user: { id: "u1" } })
+  })
+
+  it("waits for the verification link when email is configured", async () => {
+    expect(await redirectOf(signup)).toBe("/verify-request?type=signup")
+    expect(setCookie).toHaveBeenCalledWith("signup-proof", "u1", expect.anything())
+  })
+
+  it("goes straight in when no email could ever arrive", async () => {
+    emailOn.mockReturnValue(false)
+    expect(await redirectOf(signup)).toBe("/dashboard")
+    expect(setCookie).not.toHaveBeenCalled()
+  })
+
+  it("refuses an address that already has a verified account", async () => {
+    findUnique.mockResolvedValue({ id: "u0", emailVerified: true })
+    expect(await redirectOf(signup)).toBe("/signup?error=exists")
+  })
+
+  // Giving this browser the proof would keep the password of whoever signed up
+  // first, which may be a stranger.
+  it("sends a new link for an unverified account, and gives this browser no proof", async () => {
+    findUnique.mockResolvedValue({ id: "u0", emailVerified: false })
+    expect(await redirectOf(signup)).toBe("/verify-request?type=signup")
+    expect(sendVerificationEmail).toHaveBeenCalled()
+    expect(signUpEmail).not.toHaveBeenCalled()
+    expect(setCookie).not.toHaveBeenCalled()
   })
 })
 

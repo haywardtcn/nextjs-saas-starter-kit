@@ -1,6 +1,6 @@
 "use server"
 
-import { headers } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { APIError } from "better-auth/api"
 import { hasWebAddress } from "@/lib/display-name"
@@ -11,6 +11,7 @@ import { passwordSchema } from "@/lib/password"
 import { checkRateLimit, rateLimitKeyFromIp } from "@/lib/rate-limit"
 import { BACKUP_CODE_LENGTH, normalizeBackupCode } from "@/lib/backup-codes"
 import { emailEnabled } from "@/lib/email-transport"
+import { SIGNUP_PROOF_MAX_AGE, signupProofCookieName } from "@/lib/signup-proof"
 
 // Every action here calls auth.api.* and then redirects OUTSIDE the try block.
 // redirect() works by throwing, so a redirect inside a try is caught by the
@@ -20,6 +21,22 @@ import { emailEnabled } from "@/lib/email-transport"
 export async function signOutAction() {
   await auth.api.signOut({ headers: await headers() })
   redirect("/")
+}
+
+// Where the verification link lands (src/app/(auth)/verified/route.ts).
+const VERIFIED = "/verified"
+
+/** Marks this browser as the one that knows the account's password (src/lib/signup-proof.ts). */
+async function rememberSignup(userId: string) {
+  const name = signupProofCookieName()
+  // Lax, not strict: the click comes from a mail client, which is another site.
+  ;(await cookies()).set(name, userId, {
+    httpOnly: true,
+    secure: name.startsWith("__Host-"),
+    sameSite: "lax",
+    path: "/",
+    maxAge: SIGNUP_PROOF_MAX_AGE,
+  })
 }
 
 const emailSchema = z.email()
@@ -58,9 +75,11 @@ export async function signInWithPassword(formData: FormData) {
 
   // Set inside the try, acted on outside it, because redirect() throws.
   let needsSecondFactor = false
+  let unverified = false
   try {
     const result = await auth.api.signInEmail({
-      body: { email, password },
+      // callbackURL is where the link of an unverified account lands.
+      body: { email, password, callbackURL: VERIFIED },
       headers: await headers(),
     })
     // With two-factor on, the password alone does NOT open a session: the
@@ -72,8 +91,17 @@ export async function signInWithPassword(formData: FormData) {
   } catch (error) {
     // One generic message for every failure mode: never reveal whether the
     // email exists or has a password.
-    if (error instanceof APIError) redirect("/login?error=credentials")
-    throw error
+    if (!(error instanceof APIError)) throw error
+    // The one exception, and it reveals nothing: the library checks the
+    // password first, so only somebody who knows it gets this far. A new link
+    // is on its way (`sendOnSignIn` in src/auth.ts).
+    unverified = error.body?.code === "EMAIL_NOT_VERIFIED"
+    if (!unverified) redirect("/login?error=credentials")
+  }
+  if (unverified) {
+    const user = await prisma.user.findUnique({ where: { email }, select: { id: true } })
+    if (user) await rememberSignup(user.id)
+    redirect("/login?error=unverified")
   }
   redirect(needsSecondFactor ? "/2fa" : "/dashboard")
 }
@@ -199,7 +227,13 @@ export async function registerUser(formData: FormData) {
   const existing = await prisma.user.findUnique({ where: { email } })
   // Nudge existing accounts to /login (they can add a password from Settings
   // or via the reset flow). Message stays generic about which methods exist.
-  if (existing) redirect("/signup?error=exists")
+  if (existing?.emailVerified || (existing && !emailEnabled())) redirect("/signup?error=exists")
+  // Signed up before and never confirmed: a new link. The password typed now is
+  // not stored, and this browser gets no proof, so the click will ask for one.
+  if (existing) {
+    await auth.api.sendVerificationEmail({ body: { email, callbackURL: VERIFIED } })
+    redirect("/verify-request?type=signup")
+  }
 
   try {
     // `name` is optional on this form but required by the library, so an empty
@@ -207,19 +241,18 @@ export async function registerUser(formData: FormData) {
     // the 2.0 migration uses to backfill users who never had a name, and the
     // two agreeing is deliberate: a name is never blank anywhere.
     //
-    // Signing up also signs in (autoSignIn) and, when email is configured,
-    // sends the verification email (emailVerification.sendOnSignUp). The 1.x
-    // flow achieved both by sending a magic link instead; the destination is
-    // the same and there is one fewer trick in the middle.
-    await auth.api.signUpEmail({
-      body: { email, password, name: name ?? email.split("@")[0] },
+    // Without email configured, signing up also signs in. With it, the account
+    // waits for the link in the verification email (src/auth.ts).
+    const { user } = await auth.api.signUpEmail({
+      body: { email, password, name: name ?? email.split("@")[0], callbackURL: VERIFIED },
       headers: await headers(),
     })
+    if (emailEnabled()) await rememberSignup(user.id)
   } catch (error) {
     if (error instanceof APIError) redirect("/signup?error=invalid")
     throw error
   }
-  redirect("/dashboard")
+  redirect(emailEnabled() ? "/verify-request?type=signup" : "/dashboard")
 }
 
 // ─── Password reset ───────────────────────────────────────────────────────────

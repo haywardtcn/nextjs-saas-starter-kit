@@ -3,6 +3,7 @@
     "verifyRequest": {
       "title": "Check your email",
       "body": "We sent you a sign-in link. It's valid for 15 minutes and can be used once.",
+      "bodySignup": "We sent you a link to confirm your address. It's valid for one hour. Open it in this same browser: opened anywhere else, you will be asked to choose your password again.",
       "spam": "Nothing in your inbox? Check the spam folder, or <retry>try again</retry>."
     },
     "forgotPassword": {
@@ -67,6 +68,7 @@
       "errors": {
         "credentials": "Invalid email or password.",
         "email": "Enter a valid email address.",
+        "unverified": "Confirm your email address first. We just sent you a new link: open it in this browser.",
         "rate": "Too many attempts. Try again in a few minutes.",
         "Verification": "That sign-in link is invalid or has expired. Request a new one.",
         "generic": "Something went wrong. Try again.",
@@ -224,6 +226,7 @@
       "messages": {
         "unlinked": "Account disconnected.",
         "password": "Password updated.",
+        "set-password": "Your address is confirmed. The link was opened in a different browser from the one used to sign up, so the password chosen there was not kept. Set yours below.",
         "last-method": "You can't disconnect your only sign-in method. Set a password first.",
         "unlink": "That account could not be disconnected.",
         "policy": "Passwords must be 8 to 72 characters.",
@@ -458,6 +461,7 @@
     "trialStarted": "Your {plan} free trial has started",
     "purchaseConfirmed": "Your {plan} purchase is confirmed",
     "magicLink": "Sign in to {site}",
+    "verifyEmail": "Confirm your email address for {site}",
     "passwordReset": "Reset your {site} password",
     "changeEmail": "Confirm the change of address on {site}",
     "subscriptionCancelled": "Your {site} subscription has been cancelled",
@@ -479,6 +483,12 @@
       "ready": "Ready to dive in?",
       "cta": "Go to Dashboard →",
       "help": "If you have any questions, just reply to this email. We're happy to help."
+    },
+    "verifyEmailBody": {
+      "hello": "Hello,",
+      "intro": "This address was entered on {site}, to create an account or to replace the address of one. Confirm that it is yours with the button below. The link is valid for one hour.",
+      "cta": "Confirm my address →",
+      "ignore": "Was it not you? Do not click: without your confirmation nobody can use this address on our site."
     },
     "magicLinkBody": {
       "hello": "Hey there 👋",

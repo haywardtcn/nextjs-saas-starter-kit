@@ -24,6 +24,7 @@ const PROVIDER_LABELS: Record<string, string> = {
 const MESSAGE_IS_ERROR: Record<string, boolean> = {
   unlinked: false,
   password: false,
+  "set-password": false,
   "2fa-enabled": false,
   "2fa-disabled": false,
   "2fa-password": true,

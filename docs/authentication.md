@@ -19,7 +19,8 @@ If `RESEND_API_KEY` is not set, the button hides itself and the provider is not 
 
 ## Email + password
 
-- **Sign up** (`/signup`): validated with Zod (`src/lib/password.ts`, 8 to 72 characters), hashed with bcrypt (cost 12, via pure-JS `bcryptjs`: no native build steps). When Resend is configured, signup sends a magic link that verifies the email and completes the first sign-in in one step; without Resend it signs you straight in.
+- **Sign up** (`/signup`): validated with Zod (`src/lib/password.ts`, 8 to 72 characters), hashed with bcrypt (cost 12, via pure-JS `bcryptjs`: no native build steps). When Resend is configured, nobody gets in before confirming the address: signup sends a verification link, valid for one hour, that also signs you in. Signing in with the right password before that sends a new link. Without Resend it signs you straight in.
+- **A stranger cannot prepare an account for you.** Anybody can type your address at signup with a password of their own. If the link is opened in a browser other than the one that signed up, the password, sessions, provider links and second factor set before are removed, and you are asked to choose a password (`src/lib/signup-proof.ts`).
 - **Sign in**: every failure mode (unknown email, OAuth-only account, wrong password) returns the same generic message, so the form cannot be used to probe which emails have accounts.
 - **Reset** (`/forgot-password` → emailed link → `/reset-password`): tokens are random 32-byte values; the database stores only their SHA-256 hash. They expire after 30 minutes and are single-use (burned in the same transaction that swaps the password hash).
 

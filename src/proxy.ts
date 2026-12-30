@@ -37,6 +37,7 @@ const UNLOCALIZED = [
   "/forgot-password",
   "/reset-password",
   "/verify-request",
+  "/verified",
   "/2fa",
   // Root level metadata routes.
   "/sitemap.xml",

@@ -4,7 +4,7 @@ description: Magic link, email e password, sessioni e cambio dell'indirizzo emai
 group: Autenticazione
 group_description: Accesso con Google, GitHub, magic link e password, verifica in due passaggi, sessioni e limiti.
 translated_from: authentication.md
-source_checksum: 15de9d4ee405
+source_checksum: 08304d123ac0
 ---
 
 # Autenticazione
@@ -28,7 +28,8 @@ Se `RESEND_API_KEY` non è impostata, il pulsante si nasconde da solo e il provi
 
 ## Email e password
 
-- **Registrazione** (`/signup`): validata con Zod (`src/lib/password.ts`, da 8 a 72 caratteri), con hash bcrypt (costo 12, tramite `bcryptjs` in JavaScript puro: nessuna compilazione nativa). Quando Resend è configurato, la registrazione manda un magic link che verifica l'indirizzo e completa il primo accesso in un colpo solo; senza Resend ti fa entrare direttamente.
+- **Registrazione** (`/signup`): validata con Zod (`src/lib/password.ts`, da 8 a 72 caratteri), con hash bcrypt (costo 12, tramite `bcryptjs` in JavaScript puro: nessuna compilazione nativa). Quando Resend è configurato, nessuno entra prima di aver confermato l'indirizzo: la registrazione manda un link di verifica, valido un'ora, che fa anche accedere. Accedere con la password giusta prima di allora manda un nuovo link. Senza Resend ti fa entrare direttamente.
+- **Un estraneo non può prepararti un account.** Chiunque può scrivere il tuo indirizzo alla registrazione con una password sua. Se il link viene aperto in un browser diverso da quello della registrazione, la password, le sessioni, i provider collegati e il secondo fattore impostati prima vengono rimossi, e ti viene chiesto di scegliere una password (`src/lib/signup-proof.ts`).
 - **Accesso**: ogni modo di fallire (indirizzo sconosciuto, account solo OAuth, password sbagliata) restituisce lo stesso messaggio generico, così il modulo non si può usare per scoprire quali email hanno un account.
 - **Reset** (`/forgot-password` → link via email → `/reset-password`): i token sono valori casuali da 32 byte, e il database ne conserva solo l'hash SHA-256. Scadono dopo 30 minuti e valgono una volta sola, consumati nella stessa transazione che sostituisce l'hash della password.
 

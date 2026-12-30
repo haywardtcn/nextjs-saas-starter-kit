@@ -77,6 +77,15 @@ export async function sendMagicLinkEmail(to: string, url: string) {
   })
 }
 
+export async function sendVerificationEmail(to: string, url: string) {
+  return sendEmail({
+    kind: "verify-email",
+    to,
+    subject: (await emailStrings())("verifyEmail", { site: siteConfig.name }),
+    html: await verifyEmailTemplate(url),
+  })
+}
+
 export async function sendPasswordResetEmail(to: string, url: string) {
   return sendEmail({
     kind: "password-reset",
@@ -165,6 +174,20 @@ async function magicLinkTemplate(url: string) {
     <p>${t("magicLinkBody.intro", { site: siteConfig.name })}</p>
     <a href="${url}" class="btn">${t("magicLinkBody.cta", { site: siteConfig.name })}</a>
     <p style="margin-top:24px">${t("magicLinkBody.ignore")}</p>
+  `)
+}
+
+/**
+ * Not the sign-in email: this one can reach somebody who never signed up,
+ * because a stranger typed their address. It says what clicking does.
+ */
+async function verifyEmailTemplate(url: string) {
+  const t = await emailStrings()
+  return baseTemplate(`
+    <p>${t("verifyEmailBody.hello")}</p>
+    <p>${t("verifyEmailBody.intro", { site: siteConfig.name })}</p>
+    <a href="${url}" class="btn">${t("verifyEmailBody.cta")}</a>
+    <p style="margin-top:24px">${t("verifyEmailBody.ignore")}</p>
   `)
 }
 
