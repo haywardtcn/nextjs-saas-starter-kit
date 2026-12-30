@@ -8,7 +8,7 @@ const redirect = vi.fn((path: string) => {
 
 // The library moved: what used to be `auth()` is `auth.api.getSession()`.
 // Only the shape of the mock changes. Every assertion below is the one the
-// 1.7 suite made, because the boundary still returns the same five fields.
+// 1.7 suite made, because the boundary returned the same five fields (the language came later).
 vi.mock("@/auth", () => ({ auth: { api: { getSession: () => session() } } }))
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }))
 vi.mock("next/navigation", () => ({ redirect: (path: string) => redirect(path) }))
@@ -52,12 +52,12 @@ describe("getCurrentUser", () => {
 
   /**
    * The point of the whole module. 2.0 moves authentication to a different
-   * library, and anything that library adds on top of these five fields would
+   * library, and anything that library adds on top of these six fields would
    * become a dependency that has to be reproduced there. Letting extra fields
    * through is how the boundary stops being one, silently and in a way no
    * other test would notice.
    */
-  it("passes through only the five fields it declares", async () => {
+  it("passes through only the six fields it declares", async () => {
     signedIn({
       id: "u1",
       role: "ADMIN",
@@ -71,7 +71,7 @@ describe("getCurrentUser", () => {
 
     const user = await getCurrentUser()
 
-    expect(Object.keys(user ?? {}).sort()).toEqual(["email", "id", "image", "name", "role"])
+    expect(Object.keys(user ?? {}).sort()).toEqual(["email", "id", "image", "locale", "name", "role"])
   })
 })
 

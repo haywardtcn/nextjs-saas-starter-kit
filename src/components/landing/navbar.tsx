@@ -1,8 +1,9 @@
 import { getTranslations } from "next-intl/server"
-import Link from "next/link"
+import { SiteLink as Link } from "@/components/language/site-link"
 import { getCurrentUser } from "@/lib/auth"
 import { currentPlanName } from "@/lib/billing"
 import { Button } from "@/components/ui/button"
+import { LanguageSwitch } from "@/components/language/language-switch"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Logo } from "@/components/logo"
 import { LogoLink } from "@/components/landing/logo-link"
@@ -53,13 +54,14 @@ export async function Navbar() {
         <NavLinks />
 
         <div className="flex items-center gap-2">
+          <LanguageSwitch />
           <ThemeToggle />
           {user ? (
             // Signed in, on the public pages: the way into the app and who you
             // are, top right. Inside the app the menu is at the foot of the sidebar.
             <>
               <Button asChild size="sm" className="hidden xl:inline-flex">
-                <Link href="/dashboard">Dashboard</Link>
+                <Link href="/dashboard">{t("dashboard")}</Link>
               </Button>
               <UserMenu name={user.name} email={user.email} image={user.image} plan={plan} side="bottom" hideDetails />
             </>

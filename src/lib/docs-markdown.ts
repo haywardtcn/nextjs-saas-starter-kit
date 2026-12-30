@@ -1,4 +1,4 @@
-import { localizedPath } from "@/i18n/alternates"
+import { localizedPath } from "@/i18n/paths"
 import { siteConfig } from "@/config/site"
 import { getDocContent, type DocEntry } from "@/lib/docs"
 import { mapRepoHref, mapRepoMedia } from "@/lib/markdown-links"

@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl"
 
 import { Fragment } from "react"
-import Link from "next/link"
+import { SiteLink as Link } from "@/components/language/site-link"
 import { usePathname } from "@/i18n/navigation"
 import { Menu } from "lucide-react"
 import { GithubIcon } from "@/components/icons/github"
@@ -37,7 +37,7 @@ export function MobileMenu({
     if (el) {
       setTimeout(() => {
         el.scrollIntoView({ behavior: "smooth" })
-        history.replaceState(null, "", `/#${id}`)
+        history.replaceState(null, "", `#${id}`)
       }, 150)
     }
   }
@@ -75,18 +75,18 @@ export function MobileMenu({
           </Fragment>
         ))}
         <DropdownMenuItem asChild>
-          <Link href="/docs">Docs</Link>
+          <Link href="/docs">{t("docs")}</Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/blog">Blog</Link>
+          <Link href="/blog">{t("blog")}</Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/changelog">Changelog</Link>
+          <Link href="/changelog">{t("changelog")}</Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         {isAuthenticated ? (
           <DropdownMenuItem asChild>
-            <Link href="/dashboard">Dashboard</Link>
+            <Link href="/dashboard">{t("dashboard")}</Link>
           </DropdownMenuItem>
         ) : (
           <>

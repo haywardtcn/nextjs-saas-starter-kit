@@ -46,13 +46,13 @@ export function SignOutDialog({
           </div>
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            You&apos;ll be logged out of your account and returned to the homepage.
+            {t("description")}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="outline" disabled={pending}>
-              Cancel
+              {t("cancel")}
             </Button>
           </DialogClose>
           <Button

@@ -62,7 +62,7 @@ export function ContactDialog({
           </div>
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            Questions, feedback, ideas - we read everything and reply fast.
+            {t("body")}
           </DialogDescription>
         </DialogHeader>
 
@@ -88,7 +88,7 @@ export function ContactDialog({
             {copied ? t("copiedShort") : t("copy")}
           </Button>
           <Button asChild variant="outline" className="sm:flex-1">
-            <a href={mailto}>Open mail app</a>
+            <a href={mailto}>{t("openMail")}</a>
           </Button>
         </div>
       </DialogContent>

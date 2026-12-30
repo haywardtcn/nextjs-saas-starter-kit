@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { SiteLink as Link } from "@/components/language/site-link"
 import {
   ArrowDown,
   Sparkles,
@@ -17,6 +17,7 @@ import { Logo } from "@/components/logo"
 import { PreviewThemeFrame, PreviewThemeToggle } from "@/components/landing/hero-preview-theme"
 import { SetupVideoPlayer } from "@/components/landing/setup-video"
 import { siteConfig } from "@/config/site"
+import { siteText } from "@/config/site-text"
 import { isKitSite } from "@/config/kit"
 
 /**
@@ -43,7 +44,7 @@ const mockNav: { key: string; icon: LucideIcon; active?: boolean }[] = [
 const mockStats = [
   { key: "statPlan", value: "Pro" },
   { key: "statStatus", valueKey: "statStatusValue", badge: true },
-  { key: "statBilling", value: "Jul 24" },
+  { key: "statBilling", valueKey: "statBillingValue" },
 ]
 
 // Decorative revenue bars (% heights) for the mock chart
@@ -55,7 +56,10 @@ export function Hero() {
   const tNav = useTranslations("nav")
   // Explicit split when the message provides one, otherwise derive it from
   // the tagline with the last word gradient-accented.
-  const words = siteConfig.tagline.split(" ")
+  const tSite = useTranslations("site")
+  // A tagline with no spaces, as in Chinese, is one piece: all of it goes in the
+  // accent, and the first line is left out.
+  const words = siteText("tagline", tSite("tagline")).split(" ")
   const taglineLast = words.pop() ?? ""
   const headline = t("headlineHead")
     ? { head: t("headlineHead"), accent: t("headlineAccent") }
@@ -89,9 +93,11 @@ export function Hero() {
           className="animate-fade-in-up text-foreground"
           style={{ animationDelay: "60ms" }}
         >
-          <span className="block text-3xl font-[550] leading-[1.05] tracking-tighter sm:text-4xl md:text-5xl xl:-mx-16 xl:text-[length:5.25rem] xl:leading-none">
-            {headline.head}
-          </span>
+          {headline.head && (
+            <span className="block text-3xl font-[550] leading-[1.05] tracking-tighter sm:text-4xl md:text-5xl xl:-mx-16 xl:text-[length:5.25rem] xl:leading-none">
+              {headline.head}
+            </span>
+          )}
           <span className="block text-3xl font-[550] leading-[1.05] tracking-tighter text-gradient-brand sm:text-4xl md:text-5xl xl:-mx-16 xl:text-[length:5.25rem] xl:leading-none">
             {headline.accent}
           </span>
@@ -241,8 +247,8 @@ export function Hero() {
                   {/* Content */}
                   <div className="space-y-4 p-5">
                     <div>
-                      <p className="text-base font-bold text-foreground">Welcome back, Alex 👋</p>
-                      <p className="text-xs text-muted-foreground">Here&apos;s what&apos;s happening with your account.</p>
+                      <p className="text-base font-bold text-foreground">{tm("greeting")}</p>
+                      <p className="text-xs text-muted-foreground">{tm("greetingNote")}</p>
                     </div>
 
                     {/* Stat cards */}
@@ -256,7 +262,7 @@ export function Hero() {
                               {valueKey ? tm(valueKey) : value}
                             </span>
                           ) : (
-                            <p className="mt-1 text-lg font-bold text-foreground">{value}</p>
+                            <p className="mt-1 text-lg font-bold text-foreground">{valueKey ? tm(valueKey) : value}</p>
                           )}
                         </div>
                       ))}
@@ -265,7 +271,7 @@ export function Hero() {
                     {/* Revenue chart card */}
                     <div className="rounded-xl border border-border bg-card p-4">
                       <div className="flex items-center justify-between">
-                        <p className="text-xs font-semibold text-foreground">Revenue</p>
+                        <p className="text-xs font-semibold text-foreground">{tm("revenue")}</p>
                         <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">+12.5%</span>
                       </div>
                       <div className="mt-3 flex h-20 items-end gap-1.5">
@@ -282,11 +288,11 @@ export function Hero() {
                     {/* Projects row */}
                     <div className="flex items-center justify-between rounded-xl border border-border bg-card p-4">
                       <div>
-                        <p className="text-sm font-semibold text-foreground">Projects</p>
-                        <p className="text-xs text-muted-foreground">You have 3 projects.</p>
+                        <p className="text-sm font-semibold text-foreground">{tm("navProjects")}</p>
+                        <p className="text-xs text-muted-foreground">{tm("projectsCount")}</p>
                       </div>
                       <span className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground">
-                        View all
+                        {tm("viewAll")}
                       </span>
                     </div>
                   </div>

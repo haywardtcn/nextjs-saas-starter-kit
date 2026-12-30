@@ -2,19 +2,21 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import Link from "next/link"
-import { useTranslations } from "next-intl"
+import { SiteLink as Link } from "@/components/language/site-link"
+import { useLocale, useTranslations } from "next-intl"
+import { siteHref } from "@/i18n/paths"
 import { Home, HelpCircle } from "lucide-react"
 import { siteConfig } from "@/config/site"
 
 export default function NotFound() {
   const t = useTranslations("notFound")
+  const locale = useLocale()
   const router = useRouter()
   const [secondsLeft, setSecondsLeft] = useState(30)
 
   useEffect(() => {
     if (secondsLeft <= 0) {
-      router.push("/")
+      router.push(siteHref("/", locale))
       return
     }
 
@@ -23,7 +25,7 @@ export default function NotFound() {
     }, 1000)
 
     return () => clearTimeout(timer)
-  }, [secondsLeft, router])
+  }, [secondsLeft, router, locale])
 
   return (
     <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-background px-6 py-24 sm:py-32">

@@ -22,11 +22,11 @@ vi.mock("@/lib/email", () => ({ sendNewsletterConfirmEmail, newsletterContactSta
 
 const { POST } = await import("./route")
 
-const signup = (email: string) =>
+const signup = (email: string, locale?: string) =>
   new Request("http://localhost/api/newsletter", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email, source: "pricing-card" }),
+    body: JSON.stringify({ email, source: "pricing-card", locale }),
   })
 
 /** Status and body together: the caller sees nothing else. */
@@ -170,5 +170,22 @@ describe("POST /api/newsletter: the source is a label, never free text", () => {
     await POST(withSource('=HYPERLINK("https://example.com")'))
     expect(prismaMock.newsletterSubscriber.create).toHaveBeenCalledOnce()
     expect(prismaMock.newsletterSubscriber.create.mock.calls[0][0].data.source).toBe("waitlist")
+  })
+})
+
+describe("POST /api/newsletter: the language of the confirmation", () => {
+  const sentFor = async (locale?: string) => {
+    prismaMock.newsletterSubscriber.findUnique.mockResolvedValue(null)
+    await POST(signup("new@example.com", locale))
+    const [, language, url] = sendNewsletterConfirmEmail.mock.calls[0]
+    return [language, new URL(url).pathname]
+  }
+
+  it("is that of the page the form was on, link included", async () => {
+    expect(await sentFor("zh-HK")).toEqual(["zh-HK", "/zh-HK/newsletter/confirm"])
+  })
+
+  it.each([undefined, "it", "../evil"])("falls back to the default for %s", async (locale) => {
+    expect(await sentFor(locale)).toEqual(["en", "/newsletter/confirm"])
   })
 })

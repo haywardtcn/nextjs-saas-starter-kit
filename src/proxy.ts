@@ -2,6 +2,8 @@ import { auth } from "@/auth"
 import { NextRequest, NextResponse } from "next/server"
 import { contentSecurityPolicy } from "@/lib/csp"
 import createIntlMiddleware from "next-intl/middleware"
+import { isLocalized, localeInPath } from "@/i18n/paths"
+import { LOCALE_COOKIE, LOCALE_COOKIE_OPTIONS } from "@/i18n/preference"
 import { routing } from "@/i18n/routing"
 
 /**
@@ -11,46 +13,10 @@ import { routing } from "@/i18n/routing"
  * of `/dashboard` would stop those prefixes from matching: `/it/dashboard`
  * would not look protected. Rather than teach every list here to strip a
  * locale, the private areas stay outside the prefix entirely, so those URLs do
- * not exist. See `src/i18n/routing.ts` for how to lift that if you want your
- * dashboard localized.
+ * not exist. Their language comes from the reader's choice instead, saved in a
+ * cookie (`src/i18n/preference.ts`).
  */
 const intlMiddleware = createIntlMiddleware(routing)
-
-/**
- * Everything that must never carry a locale prefix.
- *
- * Two kinds of thing end up here. The private areas and the sign-in pages,
- * which live outside `src/app/[locale]/` by design. And the root level
- * metadata routes, which Next serves from `src/app/` directly: prefixing those
- * asks for `/en/sitemap.xml`, which does not exist, so the file 404s instead of
- * being served. That failure is quiet in the worst way, since nothing links to
- * a favicon or a sitemap from inside the app.
- *
- * Adding a file at the root of `src/app/` means adding it here too.
- */
-const UNLOCALIZED = [
-  // Private areas and auth, matched by prefix.
-  "/dashboard",
-  "/admin",
-  "/api",
-  "/login",
-  "/signup",
-  "/forgot-password",
-  "/reset-password",
-  "/verify-request",
-  "/verified",
-  "/2fa",
-  // Root level metadata routes.
-  "/sitemap.xml",
-  "/robots.txt",
-  "/llms.txt",
-  "/icon",
-  "/opengraph-image",
-  // Share images of pages under [locale], served at their own address.
-  "/og",
-  // The text behind the site search, one file per index.
-  "/search-index",
-]
 
 /** `/docs/billing.md` or `/it/docs/billing.md`. A language that does not exist gets the route's 404. */
 const DOC_MARKDOWN = /^(?:\/([^/]+))?\/docs\/([^/]+)\.md$/
@@ -131,11 +97,19 @@ async function route(req: NextRequest) {
   // Past the guards. Anything that is not a private area is public surface, so
   // it goes through locale resolution; the private areas keep the plain
   // response they have always had.
-  if (UNLOCALIZED.some((r) => pathname.startsWith(r))) {
+  if (!isLocalized(pathname)) {
     return next()
   }
 
-  return intlMiddleware(req)
+  const response = intlMiddleware(req)
+  // Somebody who arrives on a Chinese page and has chosen nothing yet gets a
+  // Chinese sign-in page too. A choice already made is never overwritten: one
+  // link in another language must not switch the whole app.
+  const locale = localeInPath(pathname)
+  if (locale && !req.cookies.has(LOCALE_COOKIE)) {
+    response.cookies.set(LOCALE_COOKIE, locale, LOCALE_COOKIE_OPTIONS)
+  }
+  return response
 }
 
 /**

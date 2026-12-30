@@ -3,7 +3,9 @@ import { currentPlanName } from "@/lib/billing"
 import { getMessages, getTranslations } from "next-intl/server"
 import { NextIntlClientProvider } from "next-intl"
 import { MESSAGE_SCOPES, pickMessages } from "@/i18n/scopes"
-import Link from "next/link"
+import { SiteLink as Link } from "@/components/language/site-link"
+import { DocumentLanguage } from "@/components/language/document-language"
+import { LanguageSwitch } from "@/components/language/language-switch"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { UserMenu } from "@/components/dashboard/user-menu"
 import { PoweredBy } from "@/components/powered-by"
@@ -26,6 +28,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     // Only the strings this area's client components read (src/i18n/scopes.ts).
     <NextIntlClientProvider messages={pickMessages(await getMessages(), MESSAGE_SCOPES.dashboard)}>
+      <DocumentLanguage />
       <div className="flex min-h-screen bg-muted/20">
         <aside className="sticky top-0 hidden h-screen w-60 flex-col border-r border-border bg-background transition-[width] duration-200 sm:flex sidebar-collapsed:w-16">
           <div className="flex h-16 items-center border-b border-border px-5 sidebar-collapsed:justify-center sidebar-collapsed:px-0">
@@ -65,7 +68,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
               </MobileSidebar>
               <Logo animated wordmarkClassName="text-base font-bold text-foreground" />
             </div>
-            <div className="flex items-center gap-3 ml-auto">
+            <div className="flex items-center gap-1 ml-auto">
+              <LanguageSwitch />
               <ThemeToggle />
             </div>
           </header>

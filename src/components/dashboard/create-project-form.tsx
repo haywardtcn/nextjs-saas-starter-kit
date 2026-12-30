@@ -75,7 +75,7 @@ export function CreateProjectForm({ onSuccess }: { onSuccess?: () => void } = {}
             <FormItem>
               <FormLabel>{t("name")}</FormLabel>
               <FormControl>
-                <Input placeholder="My new project" maxLength={PROJECT_NAME_MAX} {...field} />
+                <Input placeholder={t("namePlaceholder")} maxLength={PROJECT_NAME_MAX} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

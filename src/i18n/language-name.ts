@@ -10,10 +10,16 @@
  * cannot read the current page still recognises their own language's name.
  * ICU spells most of them lowercase ("italiano"), which is correct in prose
  * and wrong in a list, so the first letter is raised in the target language.
+ *
+ * Chinese is named after its script. `zh-HK` spelled out is "Chinese (Hong Kong
+ * Special Administrative Region of China)", while what the reader looks for is
+ * the traditional or the simplified one.
  */
 export function languageName(locale: string): string {
   try {
-    const name = new Intl.DisplayNames([locale], { type: "language" }).of(locale)
+    const { language, script } = new Intl.Locale(locale).maximize()
+    const code = language === "zh" ? `${language}-${script}` : locale
+    const name = new Intl.DisplayNames([locale], { type: "language" }).of(code)
     if (!name) return locale
     return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1)
   } catch {

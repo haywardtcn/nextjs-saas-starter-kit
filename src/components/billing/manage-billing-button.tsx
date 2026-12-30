@@ -1,9 +1,11 @@
 "use client"
 
 import { useState } from "react"
+import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 
 export function ManageBillingButton({ className }: { className?: string }) {
+  const t = useTranslations("billing.manage")
   const [loading, setLoading] = useState(false)
 
   async function handleClick() {
@@ -19,7 +21,7 @@ export function ManageBillingButton({ className }: { className?: string }) {
 
   return (
     <Button variant="outline" onClick={handleClick} loading={loading} className={className}>
-      Manage Billing
+      {t("label")}
     </Button>
   )
 }

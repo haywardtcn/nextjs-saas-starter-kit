@@ -16,16 +16,10 @@ import {
 /**
  * Language picker for the documentation section.
  *
- * **It is here and not in the navbar, and that is a content decision rather
- * than a technical one.** A switch in the navbar promises the whole site in
- * the language it offers; on a site where only the docs are translated it
- * would deliver an Italian menu around English pages, and on `/pricing` an
- * Italian frame around plan names that come out of the database in English.
- * Scoping it to the section that is actually translated keeps the promise the
- * control makes equal to what it delivers.
- *
- * Move it into the navbar the day you translate the rest: the plumbing does
- * not change, only where the control is mounted.
+ * **It is not the menu in the navbar, and that is a content decision rather
+ * than a technical one.** That one promises the whole site, so it offers the
+ * languages the whole site is written in (`appLocales`). This one also offers
+ * those only the docs have, Italian to begin with, where the promise holds.
  *
  * Each entry keeps the current path and swaps the prefix, so switching from
  * `/docs/billing` lands on `/it/docs/billing` and not back at the index. A

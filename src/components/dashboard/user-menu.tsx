@@ -65,7 +65,7 @@ export function UserMenu({ name, email, image, plan = null, side = "top", hideDe
             </Avatar>
             {/* The name alone: the email is inside the menu. */}
             <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground sidebar-collapsed:hidden">
-              {name ?? "User"}
+              {name ?? t("fallbackName")}
             </span>
             {/* The three vertical dots of a "more" menu, in a light circle, as Google draws it. */}
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition-colors group-hover:bg-muted group-hover:text-foreground group-data-[state=open]:bg-muted group-data-[state=open]:text-foreground sidebar-collapsed:hidden">
@@ -105,12 +105,12 @@ export function UserMenu({ name, email, image, plan = null, side = "top", hideDe
           )}
           <DropdownMenuItem asChild>
             <Link href="/dashboard/settings">
-              <Settings /> Settings
+              <Settings /> {t("settings")}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link href="/dashboard/billing">
-              <CreditCard /> Billing
+              <CreditCard /> {t("billing")}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
@@ -119,7 +119,7 @@ export function UserMenu({ name, email, image, plan = null, side = "top", hideDe
           <ThemeSwitch />
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => setSignOutOpen(true)}>
-            <LogOut /> Log out
+            <LogOut /> {t("logOut")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

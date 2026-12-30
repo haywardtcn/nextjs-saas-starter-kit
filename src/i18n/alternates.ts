@@ -1,11 +1,7 @@
 import type { Metadata } from "next"
+import { localizedPath } from "./paths"
 import { routing } from "./routing"
 import { siteConfig } from "@/config/site"
-
-/** `/pricing` in `en`, `/it/pricing` in `it`. The `as-needed` rule, once. */
-export function localizedPath(path: string, locale: string): string {
-  return locale === routing.defaultLocale ? path : `/${locale}${path}`
-}
 
 /**
  * The `alternates` block for a page, given the locales it genuinely exists in.

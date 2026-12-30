@@ -50,10 +50,13 @@ export function describeUserAgent(userAgent?: string | null): DeviceDescription 
  * change together, and because "Chrome on Windows" reads better than a table
  * cell with two columns, one of which is often empty.
  */
-export function formatDevice(userAgent?: string | null): string | null {
+export function formatDevice(
+  userAgent?: string | null,
+  both = (device: { browser: string; platform: string }) => `${device.browser} on ${device.platform}`
+): string | null {
   const device = describeUserAgent(userAgent)
   if (!device) return null
-  if (device.browser && device.platform) return `${device.browser} on ${device.platform}`
+  if (device.browser && device.platform) return both({ browser: device.browser, platform: device.platform })
   return device.browser ?? device.platform
 }
 

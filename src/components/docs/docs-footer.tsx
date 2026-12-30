@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { SiteLink as Link } from "@/components/language/site-link"
 import { useTranslations } from "next-intl"
 import { CookieSettingsLink } from "@/components/consent/cookie-settings-link"
 import { PoweredBy } from "@/components/powered-by"

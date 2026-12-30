@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl"
 
 import { useActionState } from "react"
-import Link from "next/link"
+import { SiteLink as Link } from "@/components/language/site-link"
 import { sendContactRequest, type ContactState } from "@/app/actions/contact"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -80,11 +80,13 @@ export function ContactForm() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-muted-foreground">
-          By sending this you agree to our{" "}
-          <Link href="/privacy" className="text-primary hover:underline">
-            Privacy Policy
-          </Link>
-          .
+          {t.rich("consent", {
+            privacy: (chunks) => (
+              <Link href="/privacy" className="text-primary hover:underline">
+                {chunks}
+              </Link>
+            ),
+          })}
         </p>
         <Button type="submit" variant="gradient" disabled={pending}>
           {pending ? t("sending") : t("submit")}

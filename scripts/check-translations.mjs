@@ -44,7 +44,7 @@ import path from "node:path"
 import crypto from "node:crypto"
 
 const DIRS = ["docs", path.join("content", "docs")]
-const TRANSLATION = /^(.+)\.([a-z]{2})\.md$/
+const TRANSLATION = /^(.+)\.([a-z]{2}(?:-[A-Za-z]{2,4})?)\.md$/
 
 /** Frontmatter fields, read without pulling in a YAML parser for two keys. */
 function frontmatter(file) {

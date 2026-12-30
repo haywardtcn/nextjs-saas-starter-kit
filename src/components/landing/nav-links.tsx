@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl"
 
 import { Fragment } from "react"
-import Link from "next/link"
+import { SiteLink as Link } from "@/components/language/site-link"
 import { usePathname } from "@/i18n/navigation"
 import { cn } from "@/lib/utils"
 import { sections, useActiveSection } from "@/components/landing/use-active-section"

@@ -16,7 +16,6 @@ vi.mock("@/auth", () => ({
   auth: { api: { getSession: (...a: unknown[]) => getSession(...a) } },
 }))
 vi.mock("next-intl/middleware", () => ({ default: () => intl }))
-vi.mock("@/i18n/routing", () => ({ routing: {} }))
 
 const { default: proxy } = await import("./proxy")
 
@@ -85,5 +84,23 @@ describe("a guide as Markdown", () => {
   it("leaves the page of the same guide to the locale handling", async () => {
     const res = await run("/docs/billing")
     expect(res.headers.get("x-middleware-rewrite") ?? "").not.toContain("docs-markdown")
+  })
+})
+
+describe("the language of the pages without one in the address", () => {
+  const cookie = (res: Response) => res.headers.get("set-cookie")
+
+  it("is remembered from the first translated page somebody opens", async () => {
+    expect(cookie(await run("/zh-HK/pricing"))).toContain("NEXT_LOCALE=zh-HK")
+  })
+
+  it("is not guessed from an English page, or from one only the docs have", async () => {
+    expect(cookie(await run("/pricing"))).toBeNull()
+    expect(cookie(await run("/it/docs"))).toBeNull()
+  })
+
+  it("never overwrites a choice", async () => {
+    const req = new NextRequest(new URL("/zh-HK", "http://localhost"), { headers: { cookie: "NEXT_LOCALE=en" } })
+    expect(cookie(await proxy(req))).toBeNull()
   })
 })

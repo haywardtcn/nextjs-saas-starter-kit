@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState, useSyncExternalStore } from "react"
 import { usePathname, useSearchParams } from "next/navigation"
+import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import { BrandLoader } from "@/components/ui/spinner"
 
@@ -149,10 +150,11 @@ function navigationKind(event: MouseEvent, anchor: HTMLAnchorElement): "overlay"
  * asked for less, it simply shows.
  */
 function ProgressBar() {
+  const t = useTranslations("loading")
   return (
     <div
       role="progressbar"
-      aria-label="Loading"
+      aria-label={t("default")}
       className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px] overflow-hidden"
     >
       <div className="h-full w-[85%] origin-left [background-image:var(--gradient-brand)] shadow-[0_0_8px_var(--color-primary)] motion-safe:animate-route-progress" />

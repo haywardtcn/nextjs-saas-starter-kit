@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { localeAlternates, localizedPath } from "./alternates"
+import { localeAlternates } from "./alternates"
+import { localizedPath } from "./paths"
 import { translatedLocales } from "@/lib/docs"
 import { routing } from "./routing"
 import { siteConfig } from "@/config/site"

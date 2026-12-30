@@ -75,7 +75,10 @@
         "2fa": "This account uses two-factor authentication, so it signs in with a password and a code from your authenticator app.",
         "two_factor_linking": "This account uses two-factor authentication, so a provider cannot attach itself to it here. Sign in with your password and a code, then connect the provider from Settings.",
         "failed_to_create_session": "This link cannot sign you in. If your account uses two-factor authentication, sign in with your password and a code."
-      }
+      },
+      "legal": "By signing in, you agree to our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
+      "devOnly": "dev only",
+      "devLogin": "Dev Login (Admin)"
     },
     "twoFactor": {
       "title": "Two-factor authentication",
@@ -218,7 +221,8 @@
         "revoke": "End session",
         "revokeOthers": "End all other sessions ({count})",
         "showMore": "Show {count, plural, one {# more session} other {# more sessions}}",
-        "caveat": "A session you end here can survive on the other device for up to a minute, because the session is cached in a cookie for that long. Changing your password ends every other session at once, with no such delay."
+        "caveat": "A session you end here can survive on the other device for up to a minute, because the session is cached in a cookie for that long. Changing your password ends every other session at once, with no such delay.",
+        "device": "{browser} on {platform}"
       },
       "accountTitle": "Account",
       "accountDescription": "Account information and metadata.",
@@ -338,12 +342,15 @@
       "description": "Description (optional)",
       "descriptionPlaceholder": "What is this project about?",
       "descriptionHint": "Optional. Up to {max} characters.",
-      "submit": "Create project"
+      "submit": "Create project",
+      "namePlaceholder": "My new project"
     },
     "projectEdit": {
       "updated": "Project updated",
       "name": "Project name",
-      "descriptionPlaceholder": "What is this project about?"
+      "descriptionPlaceholder": "What is this project about?",
+      "description": "Description",
+      "submit": "Save changes"
     },
     "profile": {
       "updated": "Profile updated",
@@ -360,7 +367,9 @@
     "signOut": {
       "title": "Log out?",
       "pending": "Logging out…",
-      "confirm": "Log out"
+      "confirm": "Log out",
+      "description": "You'll be logged out of your account and returned to the homepage.",
+      "cancel": "Cancel"
     },
     "sidebar": {
       "expand": "Expand sidebar",
@@ -371,7 +380,11 @@
       "avatarAlt": "Avatar",
       "plan": "{name} plan",
       "freePlan": "Free plan",
-      "upgrade": "Upgrade plan"
+      "upgrade": "Upgrade plan",
+      "fallbackName": "User",
+      "settings": "Settings",
+      "billing": "Billing",
+      "logOut": "Log out"
     },
     "nav": {
       "dashboard": "Dashboard",
@@ -465,7 +478,18 @@
       "payOnce": "Pay once",
       "upgradeTo": "Upgrade to {plan}",
       "get": "Get {plan}",
-      "trial": "{days}-day free trial"
+      "trial": "{days}-day free trial",
+      "interval": "Billing interval",
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "perMonth": "/ month",
+      "billedMonthly": "billed monthly",
+      "billedYearly": "billed yearly",
+      "oneTime": "one time",
+      "choose": "Choose {plan}"
+    },
+    "manage": {
+      "label": "Manage Billing"
     }
   },
   "email": {
@@ -573,6 +597,11 @@
       },
       "noSpam": "No spam, no daily drip. Unsubscribe anytime with one click.",
       "unsubscribe": "Unsubscribe"
+    },
+    "contactBody": {
+      "intro": "New message from the contact form:",
+      "from": "From:",
+      "reply": "Reply to this email to answer directly."
     }
   },
   "hero": {
@@ -600,7 +629,13 @@
       "statPlan": "Current Plan",
       "statStatus": "Status",
       "statStatusValue": "Active",
-      "statBilling": "Next Billing"
+      "statBilling": "Next Billing",
+      "statBillingValue": "Jul 24",
+      "greeting": "Welcome back, Alex 👋",
+      "greetingNote": "Here's what's happening with your account.",
+      "revenue": "Revenue",
+      "projectsCount": "You have 3 projects.",
+      "viewAll": "View all"
     }
   },
   "setupVideo": {
@@ -777,7 +812,8 @@
     "signIn": "Sign in",
     "getStarted": "Get started",
     "openMenu": "Open menu",
-    "backToTop": "Back to top"
+    "backToTop": "Back to top",
+    "dashboard": "Dashboard"
   },
   "faq": {
     "title": "Frequently asked questions",
@@ -952,14 +988,17 @@
     "emailPlaceholder": "you@company.com",
     "messagePlaceholder": "How can we help?",
     "sending": "Sending…",
-    "submit": "Send message"
+    "submit": "Send message",
+    "consent": "By sending this you agree to our <privacy>Privacy Policy</privacy>."
   },
   "contactDialog": {
     "copied": "Email address copied",
     "copyFailed": "Couldn't copy - the address is shown above",
     "title": "Get in touch",
     "copiedShort": "Copied!",
-    "copy": "Copy email"
+    "copy": "Copy email",
+    "body": "Questions, feedback, ideas - we read everything and reply fast.",
+    "openMail": "Open mail app"
   },
   "changelog": {
     "title": "Changelog",
@@ -1058,7 +1097,9 @@
   },
   "common": {
     "close": "Close",
-    "starOnGitHub": "Star on GitHub"
+    "starOnGitHub": "Star on GitHub",
+    "breadcrumb": "Breadcrumb",
+    "notifications": "Notifications"
   },
   "theme": {
     "title": "Theme",
@@ -1124,5 +1165,17 @@
     "checkTheForm": "Check the form and try again",
     "tooManyMessages": "Too many messages from this connection. Try again in a few minutes.",
     "contactSendFailed": "Something went wrong on our side. Email us directly at {email}."
+  },
+  "site": {
+    "tagline": "",
+    "description": ""
+  },
+  "meta": {
+    "pricingTitle": "Pricing",
+    "pricingDescription": "Plans and pricing for {site}: what each tier includes, and what it costs.",
+    "contactTitle": "Contact",
+    "contactDescription": "Questions, feedback or ideas? Get in touch with the {site} team.",
+    "aboutTitle": "About",
+    "aboutDescription": "What {site} is, who it is for, and the principles behind it."
   }
 }

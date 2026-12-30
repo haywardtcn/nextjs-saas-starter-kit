@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 
 import { siteConfig } from "@/config/site"
+import { localeAlternates } from "@/i18n/alternates"
+import { appLocales } from "@/i18n/routing"
 
 /**
  * The generated image at `src/app/opengraph-image.tsx`, named rather than
@@ -51,24 +53,34 @@ export function versioned(url: string): string {
  *
  * `path` is a site path, not a URL: the absolute form is built here so the two
  * cannot disagree.
+ *
+ * `locale` is for a page whose text is in the message files, so it exists in
+ * every app language: each one names itself and points at the others. Leave it
+ * out for one written in English only, a blog post or the legal pages, and all
+ * its addresses point at the original.
  */
 export function pageMetadata({
   title,
   description = siteConfig.description,
   path = "/",
   type = "website",
+  locale,
 }: {
   title: string
   description?: string
   path?: string
   type?: "website" | "article"
+  locale?: string
 }): Metadata {
-  const url = `${siteConfig.url}${path}`
+  const alternates = locale
+    ? localeAlternates(path, locale, appLocales)
+    : { canonical: `${siteConfig.url}${path}` }
+  const url = String(alternates?.canonical)
 
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates,
     openGraph: {
       title,
       description,

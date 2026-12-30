@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
 import { Children, isValidElement } from "react"
-import Link from "next/link"
+import { SiteLink as Link } from "@/components/language/site-link"
 import { notFound } from "next/navigation"
-import { getTranslations } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
 import { MDXRemote } from "next-mdx-remote/rsc"
 import remarkGfm from "remark-gfm"
 import { remarkWholeCode } from "@/lib/remark-whole-code"
@@ -18,6 +18,8 @@ import { Figure } from "@/components/blog/figure"
 import { NewsletterSignup } from "@/components/blog/newsletter-signup"
 import { Badge } from "@/components/ui/badge"
 import { siteConfig } from "@/config/site"
+import { routing } from "@/i18n/routing"
+import { UntranslatedNotice } from "@/components/language/untranslated-notice"
 import { jsonLdScript } from "@/lib/json-ld"
 
 export function generateStaticParams() {
@@ -132,7 +134,7 @@ const mdxComponents = {
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const t = await getTranslations("blog")
+  const [t, locale] = await Promise.all([getTranslations("blog"), getLocale()])
   const post = getPost(slug)
   const toc = post ? extractToc(post.content) : []
   if (!post) notFound()
@@ -197,10 +199,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             {/* Labelled on the post itself, where the two dates sit side by
                 side and an unlabelled pair reads as a range. The cards on the
                 index carry one date and stay bare. */}
-            <time dateTime={post.date}>{t("publishedOn", { date: formatPostDate(post.date) })}</time>
+            <time dateTime={post.date}>{t("publishedOn", { date: formatPostDate(post.date, locale) })}</time>
             {post.updated && (
               <time dateTime={post.updated} className="text-foreground/70">
-                {t("updatedOn", { date: formatPostDate(post.updated) })}
+                {t("updatedOn", { date: formatPostDate(post.updated, locale) })}
               </time>
             )}
             <Link href={`/blog/category/${categorySlug(post.category)}/`}>
@@ -221,7 +223,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           />
         )}
 
-        <article className="prose mt-10 min-w-0 max-w-none prose-headings:scroll-mt-24 prose-headings:tracking-tight prose-code:before:content-none prose-code:after:content-none">
+        <UntranslatedNotice className="mt-8" />
+        <article lang={routing.defaultLocale} className="prose mt-10 min-w-0 max-w-none prose-headings:scroll-mt-24 prose-headings:tracking-tight prose-code:before:content-none prose-code:after:content-none">
           <MDXRemote
             source={post.content}
             components={mdxComponents}

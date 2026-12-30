@@ -10,18 +10,13 @@ import { routing } from "./routing"
  * than `/it/docs`, so an "is this link active" check does not need to know
  * about prefixes.
  *
- * **`Link` is used in the documentation section and nowhere else, on purpose.**
- * A link that carries the locale into a page nobody translated would publish
- * English text under an Italian URL, which is duplicate content with our own
- * hands: the same page reachable at two addresses with the same words. The
- * rest of the site keeps plain `next/link`, so leaving the docs also leaves
- * the prefix behind.
+ * **`Link` is for the documentation section only.** It adds the prefix to
+ * whatever it is given, and most of the site has addresses that must not carry
+ * one: `/login`, `/dashboard`, or any page in a language only the docs are
+ * written in. Everywhere else use `SiteLink`
+ * (`src/components/language/site-link.tsx`), which knows the difference.
  *
- * Translate more of your app and that rule flips: import `Link` from here in
- * every section you have translated, and the prefix follows the reader.
- *
- * **`usePathname` is the opposite: every client component under `[locale]`
- * should take it from here, translated section or not.** A component that
+ * **`usePathname` is for every client component under `[locale]`.** A component that
  * compares the path against something it knows, to highlight a link or hide a
  * header, is asking "which page is this", and the answer must not change with
  * the language. Read from `next/navigation` those comparisons silently stop

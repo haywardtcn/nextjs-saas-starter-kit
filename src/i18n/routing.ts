@@ -3,21 +3,16 @@ import { defineRouting } from "next-intl/routing"
 /**
  * Locale routing for the public site.
  *
- * **Only the public surface is localized.** The dashboard, the admin panel,
- * the sign-in pages and the API live outside `[locale]`, so a URL like
- * `/it/dashboard` does not exist. That is a deliberate simplification and a
- * security property at once: `src/proxy.ts` matches private routes by prefix,
- * and a locale segment in front of `/dashboard` would stop those prefixes from
- * matching. Keeping the private area out of the prefix removes the problem
- * instead of asking every future route list to remember it.
- *
- * If you want your dashboard localized too, move those route groups under
- * `src/app/[locale]/` and teach `proxy.ts` to strip the locale before it
- * compares prefixes. The strings are already extracted, so it is routing work
- * and not a rewrite.
+ * **The public pages carry their language in the URL, the rest does not.**
+ * `/zh-HK/pricing` exists; `/zh-HK/dashboard` does not. The dashboard, the
+ * admin panel, the sign-in pages and the API live outside `[locale]`, because
+ * `src/proxy.ts` matches private routes by prefix, and a locale segment in front
+ * of `/dashboard` would stop those prefixes from matching. They are translated
+ * all the same: with no language in the address, theirs comes from the reader's
+ * choice (`src/i18n/preference.ts`).
  */
 export const routing = defineRouting({
-  locales: ["en", "it"],
+  locales: ["en", "it", "zh-HK"],
   defaultLocale: "en",
 
   /**
@@ -36,6 +31,13 @@ export const routing = defineRouting({
   localeDetection: false,
 
   /**
+   * next-intl's own cookie follows the last page opened, so reading one English
+   * post would turn the dashboard English. Ours changes when somebody chooses a
+   * language: see `src/i18n/preference.ts`.
+   */
+  localeCookie: false,
+
+  /**
    * No `Link: rel="alternate"` header on every response. next-intl would add
    * one to every page pointing at its `/it/` twin, translated or not, and an
    * untranslated page there is the English text under `lang="it"`: a
@@ -47,3 +49,18 @@ export const routing = defineRouting({
 })
 
 export type Locale = (typeof routing.locales)[number]
+
+/**
+ * The languages the whole product is written in: every key of `en.json`, which
+ * `complete.test.ts` checks. The language menu offers these, and only these can
+ * be the language of the dashboard and of the emails.
+ *
+ * A language in `locales` and not here covers part of the site, as Italian does
+ * with the docs. It is offered there and nowhere else.
+ */
+export const appLocales = ["en", "zh-HK"] as const satisfies readonly Locale[]
+
+export type AppLocale = (typeof appLocales)[number]
+
+/** `routing.defaultLocale` as an app language. The default is always complete. */
+export const defaultAppLocale: AppLocale = "en"

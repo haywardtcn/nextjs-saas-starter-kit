@@ -1,60 +1,78 @@
 import { siteConfig } from "@/config/site"
+import { siteTagline } from "@/config/site-text"
 import { emailAccent } from "@/config/brand"
 import { getTranslations } from "next-intl/server"
-import { routing } from "@/i18n/routing"
+import { isAppLocale, localizedPath } from "@/i18n/paths"
+import { defaultAppLocale, type AppLocale } from "@/i18n/routing"
 import { deliver } from "@/lib/email-delivery"
 import { resendClient, sendEmail } from "@/lib/email-transport"
 import { contactStateFrom, type NewsletterContactState } from "@/lib/newsletter-contact"
 
 /**
- * Subjects for the transactional emails.
+ * The language an email is written in: the recipient's, as saved on their
+ * account or sent with the form, or the default when there is none.
  *
- * Resolved against an **explicit** locale, not the request one. These are sent
- * from a Stripe webhook and from Better Auth callbacks: those requests come from a
- * server, not from the recipient's browser, so there is no locale to inherit
- * and asking for one would silently give you the default anyway.
- *
- * Sending in the recipient's own language needs somewhere to store it, which
- * today is nowhere: there is no language column on the user. Add one and pass
- * it here, and the subjects follow without touching this file again.
+ * Passed in by every caller and never read from the request. A Stripe webhook
+ * comes from a server, not from the recipient's browser, so asking there would
+ * silently give the default. The value may come from the database or a form, so
+ * it is checked here.
  */
-function emailStrings() {
-  return getTranslations({ locale: routing.defaultLocale, namespace: "email" })
+type Recipient = string | null | undefined
+
+function emailLocale(locale: Recipient): AppLocale {
+  return isAppLocale(locale) ? locale : defaultAppLocale
 }
 
-export async function sendWelcomeEmail(to: string, name: string) {
+function emailStrings(locale: Recipient) {
+  return getTranslations({ locale: emailLocale(locale), namespace: "email" })
+}
+
+function longDate(date: Date, locale: Recipient) {
+  return new Intl.DateTimeFormat(emailLocale(locale), { dateStyle: "long" }).format(date)
+}
+
+function money(amount: number, currency: string, locale: Recipient) {
+  return new Intl.NumberFormat(emailLocale(locale), {
+    style: "currency",
+    currency: currency.toUpperCase(),
+  }).format(amount / 100)
+}
+
+export async function sendWelcomeEmail(to: string, locale: Recipient, name: string) {
   return sendEmail({
     kind: "welcome",
     to,
-    subject: (await emailStrings())("welcome", { site: siteConfig.name }),
-    html: await welcomeTemplate(name),
+    subject: (await emailStrings(locale))("welcome", { site: siteConfig.name }),
+    html: await welcomeTemplate(locale, name),
   })
 }
 
 export async function sendSubscriptionConfirmation(
   to: string,
+  locale: Recipient,
   name: string,
   planName: string,
   amount: number,
   currency: string,
-  renewalDate: string,
+  renewalDate: Date,
   // Set when the subscription starts with a free trial. Nothing has been
   // charged yet, so the email says when the first charge happens instead of
   // announcing an active subscription.
-  trialEndDate?: string
+  trialEndDate?: Date
 ) {
   return sendEmail({
     kind: "subscription-confirmation",
     to,
     subject: trialEndDate
-      ? (await emailStrings())("trialStarted", { plan: planName })
-      : (await emailStrings())("subscriptionActive", { plan: planName }),
-    html: await subscriptionTemplate(name, planName, amount, currency, renewalDate, trialEndDate),
+      ? (await emailStrings(locale))("trialStarted", { plan: planName })
+      : (await emailStrings(locale))("subscriptionActive", { plan: planName }),
+    html: await subscriptionTemplate(locale, name, planName, amount, currency, renewalDate, trialEndDate),
   })
 }
 
 export async function sendPurchaseConfirmation(
   to: string,
+  locale: Recipient,
   name: string,
   planName: string,
   amount: number,
@@ -63,59 +81,60 @@ export async function sendPurchaseConfirmation(
   return sendEmail({
     kind: "purchase-confirmation",
     to,
-    subject: (await emailStrings())("purchaseConfirmed", { plan: planName }),
-    html: await purchaseTemplate(name, planName, amount, currency),
+    subject: (await emailStrings(locale))("purchaseConfirmed", { plan: planName }),
+    html: await purchaseTemplate(locale, name, planName, amount, currency),
   })
 }
 
-export async function sendMagicLinkEmail(to: string, url: string) {
+export async function sendMagicLinkEmail(to: string, locale: Recipient, url: string) {
   return sendEmail({
     kind: "magic-link",
     to,
-    subject: (await emailStrings())("magicLink", { site: siteConfig.name }),
-    html: await magicLinkTemplate(url),
+    subject: (await emailStrings(locale))("magicLink", { site: siteConfig.name }),
+    html: await magicLinkTemplate(locale, url),
   })
 }
 
-export async function sendVerificationEmail(to: string, url: string) {
+export async function sendVerificationEmail(to: string, locale: Recipient, url: string) {
   return sendEmail({
     kind: "verify-email",
     to,
-    subject: (await emailStrings())("verifyEmail", { site: siteConfig.name }),
-    html: await verifyEmailTemplate(url),
+    subject: (await emailStrings(locale))("verifyEmail", { site: siteConfig.name }),
+    html: await verifyEmailTemplate(locale, url),
   })
 }
 
-export async function sendPasswordResetEmail(to: string, url: string) {
+export async function sendPasswordResetEmail(to: string, locale: Recipient, url: string) {
   return sendEmail({
     kind: "password-reset",
     to,
-    subject: (await emailStrings())("passwordReset", { site: siteConfig.name }),
-    html: await passwordResetTemplate(url),
+    subject: (await emailStrings(locale))("passwordReset", { site: siteConfig.name }),
+    html: await passwordResetTemplate(locale, url),
   })
 }
 
-export async function sendChangeEmailConfirmation(to: string, newEmail: string, url: string) {
+export async function sendChangeEmailConfirmation(to: string, locale: Recipient, newEmail: string, url: string) {
   return sendEmail({
     kind: "change-email",
     to,
-    subject: (await emailStrings())("changeEmail", { site: siteConfig.name }),
-    html: await changeEmailTemplate(newEmail, url),
+    subject: (await emailStrings(locale))("changeEmail", { site: siteConfig.name }),
+    html: await changeEmailTemplate(locale, newEmail, url),
   })
 }
 
-export async function sendSubscriptionCancelledEmail(to: string, name: string, endDate: string) {
+export async function sendSubscriptionCancelledEmail(to: string, locale: Recipient, name: string, endDate: Date) {
   return sendEmail({
     kind: "subscription-cancelled",
     to,
-    subject: (await emailStrings())("subscriptionCancelled", { site: siteConfig.name }),
-    html: await cancellationTemplate(name, endDate),
+    subject: (await emailStrings(locale))("subscriptionCancelled", { site: siteConfig.name }),
+    html: await cancellationTemplate(locale, name, longDate(endDate, locale)),
   })
 }
 
-function baseTemplate(content: string) {
+async function baseTemplate(locale: Recipient, content: string) {
+  const tagline = await siteTagline(emailLocale(locale))
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${emailLocale(locale)}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -139,7 +158,7 @@ function baseTemplate(content: string) {
 <div class="container">
   <div class="header">
     <h1>⚡ ${siteConfig.name}</h1>
-    <p>${siteConfig.tagline}</p>
+    <p>${tagline}</p>
   </div>
   <div class="body">
     ${content}
@@ -152,9 +171,9 @@ function baseTemplate(content: string) {
 </html>`
 }
 
-async function welcomeTemplate(name: string) {
-  const t = await emailStrings()
-  return baseTemplate(`
+async function welcomeTemplate(locale: Recipient, name: string) {
+  const t = await emailStrings(locale)
+  return baseTemplate(locale, `
     <p>${t("welcomeBody.hello", { name: escapeHtml(name) || t("welcomeBody.helloFallback") })}</p>
     <p>${t("welcomeBody.intro", { site: siteConfig.name })}</p>
     <p>${t("welcomeBody.whatNext")}</p>
@@ -167,9 +186,9 @@ async function welcomeTemplate(name: string) {
   `)
 }
 
-async function magicLinkTemplate(url: string) {
-  const t = await emailStrings()
-  return baseTemplate(`
+async function magicLinkTemplate(locale: Recipient, url: string) {
+  const t = await emailStrings(locale)
+  return baseTemplate(locale, `
     <p>${t("magicLinkBody.hello")}</p>
     <p>${t("magicLinkBody.intro", { site: siteConfig.name })}</p>
     <a href="${url}" class="btn">${t("magicLinkBody.cta", { site: siteConfig.name })}</a>
@@ -181,9 +200,9 @@ async function magicLinkTemplate(url: string) {
  * Not the sign-in email: this one can reach somebody who never signed up,
  * because a stranger typed their address. It says what clicking does.
  */
-async function verifyEmailTemplate(url: string) {
-  const t = await emailStrings()
-  return baseTemplate(`
+async function verifyEmailTemplate(locale: Recipient, url: string) {
+  const t = await emailStrings(locale)
+  return baseTemplate(locale, `
     <p>${t("verifyEmailBody.hello")}</p>
     <p>${t("verifyEmailBody.intro", { site: siteConfig.name })}</p>
     <a href="${url}" class="btn">${t("verifyEmailBody.cta")}</a>
@@ -191,9 +210,9 @@ async function verifyEmailTemplate(url: string) {
   `)
 }
 
-async function passwordResetTemplate(url: string) {
-  const t = await emailStrings()
-  return baseTemplate(`
+async function passwordResetTemplate(locale: Recipient, url: string) {
+  const t = await emailStrings(locale)
+  return baseTemplate(locale, `
     <p>${t("passwordResetBody.hello")}</p>
     <p>${t("passwordResetBody.intro", { site: siteConfig.name })}</p>
     <a href="${url}" class="btn">${t("passwordResetBody.cta")}</a>
@@ -206,9 +225,9 @@ async function passwordResetTemplate(url: string) {
  * is moving to. That is the point of it: if somebody with your session tries to
  * walk off with the account, the warning arrives where they cannot read it.
  */
-async function changeEmailTemplate(newEmail: string, url: string) {
-  const t = await emailStrings()
-  return baseTemplate(`
+async function changeEmailTemplate(locale: Recipient, newEmail: string, url: string) {
+  const t = await emailStrings(locale)
+  return baseTemplate(locale, `
     <p>${t("changeEmailBody.hello")}</p>
     <p>${t("changeEmailBody.intro", { site: siteConfig.name, newEmail })}</p>
     <a href="${url}" class="btn">${t("changeEmailBody.cta")}</a>
@@ -218,26 +237,24 @@ async function changeEmailTemplate(newEmail: string, url: string) {
 }
 
 async function subscriptionTemplate(
+  locale: Recipient,
   name: string,
   planName: string,
   amount: number,
   currency: string,
-  renewalDate: string,
-  trialEndDate?: string
+  renewalDate: Date,
+  trialEndDate?: Date
 ) {
-  const t = await emailStrings()
-  const formatted = new Intl.NumberFormat(routing.defaultLocale, {
-    style: "currency",
-    currency: currency.toUpperCase(),
-  }).format(amount / 100)
+  const t = await emailStrings(locale)
+  const formatted = money(amount, currency, locale)
   const intro = trialEndDate
-    ? t.raw("subscriptionBody.introTrial").replace("{plan}", planName).replace("{date}", trialEndDate)
+    ? t.raw("subscriptionBody.introTrial").replace("{plan}", planName).replace("{date}", longDate(trialEndDate, locale))
     : t.raw("subscriptionBody.intro").replace("{plan}", planName)
   const dateLine = trialEndDate
-    ? `<p><strong>${t("subscriptionBody.labelTrialEnd")}</strong> ${trialEndDate}</p>`
-    : `<p><strong>${t("subscriptionBody.labelRenewal")}</strong> ${renewalDate}</p>`
+    ? `<p><strong>${t("subscriptionBody.labelTrialEnd")}</strong> ${longDate(trialEndDate, locale)}</p>`
+    : `<p><strong>${t("subscriptionBody.labelRenewal")}</strong> ${longDate(renewalDate, locale)}</p>`
 
-  return baseTemplate(`
+  return baseTemplate(locale, `
     <p>${t("subscriptionBody.hello", { name: escapeHtml(name) || t("welcomeBody.helloFallback") })}</p>
     <p>${intro}</p>
     <div class="highlight">
@@ -251,14 +268,11 @@ async function subscriptionTemplate(
   `)
 }
 
-async function purchaseTemplate(name: string, planName: string, amount: number, currency: string) {
-  const t = await emailStrings()
-  const formatted = new Intl.NumberFormat(routing.defaultLocale, {
-    style: "currency",
-    currency: currency.toUpperCase(),
-  }).format(amount / 100)
+async function purchaseTemplate(locale: Recipient, name: string, planName: string, amount: number, currency: string) {
+  const t = await emailStrings(locale)
+  const formatted = money(amount, currency, locale)
 
-  return baseTemplate(`
+  return baseTemplate(locale, `
     <p>${t("purchaseBody.hello", { name: escapeHtml(name) || t("welcomeBody.helloFallback") })}</p>
     <p>${t.raw("purchaseBody.intro").replace("{plan}", planName)}</p>
     <div class="highlight">
@@ -271,9 +285,9 @@ async function purchaseTemplate(name: string, planName: string, amount: number, 
   `)
 }
 
-async function cancellationTemplate(name: string, endDate: string) {
-  const t = await emailStrings()
-  return baseTemplate(`
+async function cancellationTemplate(locale: Recipient, name: string, endDate: string) {
+  const t = await emailStrings(locale)
+  return baseTemplate(locale, `
     <p>${t("cancellationBody.hello", { name: escapeHtml(name) || t("welcomeBody.helloFallback") })}</p>
     <p>${t.raw("cancellationBody.intro").replace("{site}", siteConfig.name).replace("{date}", endDate)}</p>
     <div class="highlight">
@@ -281,7 +295,7 @@ async function cancellationTemplate(name: string, endDate: string) {
       <p>${t("cancellationBody.dataSafe")}</p>
     </div>
     <p>${t("cancellationBody.changedMind")}</p>
-    <a href="${process.env.NEXT_PUBLIC_APP_URL}/pricing" class="btn">${t("cancellationBody.cta")}</a>
+    <a href="${process.env.NEXT_PUBLIC_APP_URL}${localizedPath("/pricing", emailLocale(locale))}" class="btn">${t("cancellationBody.cta")}</a>
     <p style="margin-top:24px">${t("cancellationBody.feedback")}</p>
   `)
 }
@@ -289,7 +303,8 @@ async function cancellationTemplate(name: string, endDate: string) {
 // ─── Contact form ───────────────────────────────────────────────────────────
 
 /**
- * Delivers a contact-form message to the site owner. replyTo points at the
+ * Delivers a contact-form message to the site owner, in the default language
+ * whatever the visitor was reading in. replyTo points at the
  * visitor, so answering is a normal reply. All user input is HTML-escaped:
  * the message lands in an HTML email and must never carry markup through.
  */
@@ -298,8 +313,8 @@ export async function sendContactMessage(fromEmail: string, name: string | undef
     kind: "contact-message",
     to: siteConfig.contactEmail,
     replyTo: fromEmail,
-    subject: (await emailStrings())("contact", { from: name || fromEmail }),
-    html: contactTemplate(escapeHtml(fromEmail), name ? escapeHtml(name) : undefined, escapeHtml(message)),
+    subject: (await emailStrings(null))("contact", { from: name || fromEmail }),
+    html: await contactTemplate(escapeHtml(fromEmail), name ? escapeHtml(name) : undefined, escapeHtml(message)),
   })
 }
 
@@ -308,7 +323,7 @@ export async function sendContactMessage(fromEmail: string, name: string | undef
  * escaped: some of them, like an error message, can carry outside input.
  */
 export async function sendOwnerAlert(to: string, summary: string, details: Record<string, string | null | undefined>) {
-  const t = await emailStrings()
+  const t = await emailStrings(null)
   const rows = Object.entries(details)
     .filter(([, value]) => value)
     .map(([name, value]) => `<p><strong>${escapeHtml(name)}:</strong> ${escapeHtml(String(value))}</p>`)
@@ -317,7 +332,7 @@ export async function sendOwnerAlert(to: string, summary: string, details: Recor
     kind: "owner-alert",
     to,
     subject: t("ownerAlert", { site: siteConfig.name, summary }),
-    html: baseTemplate(`
+    html: await baseTemplate(null, `
     <p><strong>${escapeHtml(summary)}</strong></p>
     <div class="highlight">${rows}</div>
     <p>${t("ownerAlertBody", { site: siteConfig.name })}</p>
@@ -334,34 +349,35 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;")
 }
 
-function contactTemplate(email: string, name: string | undefined, message: string) {
-  return baseTemplate(`
-    <p>New message from the contact form:</p>
+async function contactTemplate(email: string, name: string | undefined, message: string) {
+  const t = await emailStrings(null)
+  return baseTemplate(null, `
+    <p>${t("contactBody.intro")}</p>
     <div class="highlight">
-      <p><strong>From:</strong> ${name ? `${name} · ` : ""}${email}</p>
+      <p><strong>${t("contactBody.from")}</strong> ${name ? `${name} · ` : ""}${email}</p>
     </div>
     <p style="white-space:pre-wrap">${message}</p>
-    <p style="margin-top:24px">Reply to this email to answer directly.</p>
+    <p style="margin-top:24px">${t("contactBody.reply")}</p>
   `)
 }
 
 // ─── Newsletter / waitlist (double opt-in) ──────────────────────────────────
 
-export async function sendNewsletterConfirmEmail(to: string, confirmUrl: string) {
+export async function sendNewsletterConfirmEmail(to: string, locale: Recipient, confirmUrl: string) {
   return sendEmail({
     kind: "newsletter-confirm",
     to,
-    subject: (await emailStrings())("newsletterConfirm", { site: siteConfig.name }),
-    html: await newsletterConfirmTemplate(confirmUrl),
+    subject: (await emailStrings(locale))("newsletterConfirm", { site: siteConfig.name }),
+    html: await newsletterConfirmTemplate(locale, confirmUrl),
   })
 }
 
-export async function sendNewsletterWelcomeEmail(to: string, unsubscribeUrl: string) {
+export async function sendNewsletterWelcomeEmail(to: string, locale: Recipient, unsubscribeUrl: string) {
   return sendEmail({
     kind: "newsletter-welcome",
     to,
-    subject: (await emailStrings())("newsletterWelcome"),
-    html: await newsletterWelcomeTemplate(unsubscribeUrl),
+    subject: (await emailStrings(locale))("newsletterWelcome"),
+    html: await newsletterWelcomeTemplate(locale, unsubscribeUrl),
   })
 }
 
@@ -417,24 +433,24 @@ export async function removeNewsletterContact(email: string) {
   )
 }
 
-async function newsletterConfirmTemplate(confirmUrl: string) {
-  const t = await emailStrings()
-  return baseTemplate(`
+async function newsletterConfirmTemplate(locale: Recipient, confirmUrl: string) {
+  const t = await emailStrings(locale)
+  return baseTemplate(locale, `
     <p>${t("newsletterConfirmBody.intro", { site: siteConfig.name })}</p>
     <a href="${confirmUrl}" class="btn">${t("newsletterConfirmBody.cta")}</a>
     <p style="margin-top:24px">${t("newsletterConfirmBody.expiry")}</p>
   `)
 }
 
-async function newsletterWelcomeTemplate(unsubscribeUrl: string) {
+async function newsletterWelcomeTemplate(locale: Recipient, unsubscribeUrl: string) {
   // The kit's own waitlist sells the Pro tier; your clone's list promises
   // only what a generic waitlist can: news when there is some.
   //
   // Neither branch promises a cadence, and that is deliberate. A frequency
   // written here is the one the subscriber keeps in their inbox and can hold
   // you to, so only promise what you will still be doing in three months.
-  const t = await emailStrings()
-  return baseTemplate(`
+  const t = await emailStrings(locale)
+  return baseTemplate(locale, `
     <p>${t("newsletterWelcomeBody.intro")}</p>
     <div class="highlight">
       ${t.raw("newsletterWelcomeBody.bullets")}

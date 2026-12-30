@@ -70,7 +70,7 @@ export async function ActiveSessions() {
       >
         {ordered.map((session) => {
           const isCurrent = session.id === currentId
-          const device = formatDevice(session.userAgent)
+          const device = formatDevice(session.userAgent, (names) => t("device", names))
           const ip = formatIpAddress(session.ipAddress)
 
           return (

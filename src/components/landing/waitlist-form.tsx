@@ -1,9 +1,9 @@
 "use client"
 
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 
 import { useState } from "react"
-import Link from "next/link"
+import { SiteLink as Link } from "@/components/language/site-link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
@@ -30,6 +30,7 @@ export function WaitlistForm({
   disabledNote?: string
 }) {
   const t = useTranslations("waitlist")
+  const locale = useLocale()
   const [email, setEmail] = useState("")
   const [website, setWebsite] = useState("") // honeypot: humans never see it
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle")
@@ -42,7 +43,7 @@ export function WaitlistForm({
       await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, source, website }),
+        body: JSON.stringify({ email, source, website, locale }),
       })
     } catch {
       // Same neutral outcome: the confirmation email is the real feedback.

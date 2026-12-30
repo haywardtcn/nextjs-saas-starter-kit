@@ -1,10 +1,11 @@
 import { useTranslations } from "next-intl"
-import Link from "next/link"
+import { SiteLink as Link } from "@/components/language/site-link"
 import { getChangelog, releasePages } from "@/lib/changelog"
 import { ReleaseMarkdown } from "@/components/changelog/release-markdown"
 import { ReleaseRow, ReleaseTitle } from "@/components/changelog/release-row"
 import { SearchField } from "@/components/search/search-trigger"
 import { OnThisPage } from "@/components/docs/on-this-page"
+import { UntranslatedNotice } from "@/components/language/untranslated-notice"
 import { Pagination } from "@/components/ui/pagination"
 
 /** The anchor of a release: "2.4.0" becomes "v2-4-0", stable across builds. */
@@ -29,6 +30,7 @@ export function ChangelogIndex({ page }: { page: number }) {
         <div className="min-w-0 flex-1">
           <div className="max-w-2xl">
             <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{t("title")}</h1>
+            <UntranslatedNotice className="mt-4" />
             {intro && current === 1 && (
               <div className="prose mt-4 max-w-none text-sm prose-p:my-2">
                 <ReleaseMarkdown>{intro}</ReleaseMarkdown>

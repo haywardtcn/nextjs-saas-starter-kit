@@ -53,7 +53,7 @@ Most SaaS boilerplates either cost a few hundred dollars or ship as a barebones 
 - 🔓 **It is plain Next.js**: no compiler, no config DSL, no proprietary CLI. The App Router, Server Actions and Prisma behave exactly as their own docs say, with plain PostgreSQL underneath: host it anywhere, own your data.
 - 🧩 **A complete SaaS, not a starter demo**: auth with two-factor and session management, billing, an admin panel with real MRR metrics, transactional emails and a polished landing page.
 - 📖 **MIT licensed**: use it for anything, commercial included. No license keys, no unlock fees.
-- 🌍 **Ships in more than one language**: every user-facing string lives in a message file, with routing, fallback and a language switch already wired. No translation service and no account required, and it is in the free kit instead of a paid add-on.
+- 🌍 **Ships in English and Traditional Chinese**, from the landing page to the dashboard and the emails, which go out in the recipient's language. Every user-facing string lives in a message file, with routing, fallback and a language switch already wired. No translation service and no account required, and it is in the free kit instead of a paid add-on.
 
 ---
 
@@ -73,7 +73,7 @@ Most SaaS boilerplates either cost a few hundred dollars or ship as a barebones 
 | ✍️ | **Blog & content** | File-based MDX blog with categories and an RSS feed: write a Markdown file, commit, publish |
 | 📚 | **Docs with search** | Markdown guides in groups, Ctrl+K through the docs, the changelog and the blog with no external service, and a Markdown copy of each guide for AI assistants |
 | 🔎 | **SEO** | Sitemap, robots, dynamic Open Graph images and Article JSON-LD out of the box |
-| 🌍 | **i18n** | next-intl with a prefix only for non-default locales, per-key fallback to English, `hreflang`, and bilingual Markdown docs with a staleness check |
+| 🌍 | **i18n** | English and Traditional Chinese throughout, dashboard and emails included; next-intl with a prefix only for non-default locales, per-key fallback to English, `hreflang`, and bilingual Markdown docs with a staleness check |
 | 📨 | **Waitlist & contact** | Double opt-in newsletter waitlist (admin export, Resend sync) and a spam-protected contact form |
 | 🤖 | **AI-ready** | Ships agent instructions for Claude Code, Cursor and Copilot (`AGENTS.md`) so your assistant is productive on day one |
 | ✅ | **CI + security** | GitHub Actions pipeline (lint, tests, build, secret scan), security headers, per-endpoint rate limiting, password sign-in included (in-memory by default, two optional env vars move it to a shared store), an axe-core accessibility audit against WCAG 2.1 AA across the app, Dependabot with grouped updates |
