@@ -4,7 +4,7 @@ description: "Ogni variabile d'ambiente spiegata: database, OAuth, Stripe, email
 group: Configurazione
 group_description: Ogni variabile d'ambiente spiegata, il tuo marchio e i tuoi colori, e un banner dei cookie se ti serve.
 translated_from: configuration.md
-source_checksum: 5f815ae04b22
+source_checksum: 2d2ac74c4042
 ---
 
 # Configurazione
@@ -40,6 +40,7 @@ Dove crearle, e l'URL di callback che ogni provider chiede: [Provider OAuth](./o
 |---|---|
 | `RESEND_API_KEY` | Abilita tutta la posta in uscita: benvenuto, abbonamento, **accesso con magic link** e **reset della password**. Senza, quei due flussi di accesso si nascondono nell'interfaccia. |
 | `EMAIL_FROM` | Identità del mittente, per esempio `"LaTuaApp <ciao@iltuodominio.com>"`. Il dominio deve essere verificato su Resend. |
+| `ALERT_EMAIL` | Dove l'app scrive a te quando serve una persona: un pagamento che non ha dato accesso, una contestazione. Se non impostata si usa `NEXT_PUBLIC_CONTACT_EMAIL`; senza nessuna delle due, gli avvisi sono solo nei log. |
 
 Come si prepara: apri un account su [resend.com](https://resend.com), verifica il dominio, crea una chiave API. Il record DMARC da aggiungere, e cosa fare quando un'email non arriva, sono in [Email](./email.md). Un altro provider (SMTP, Postmark, SES): vedi [Il tuo provider email](./email-providers.md).
 

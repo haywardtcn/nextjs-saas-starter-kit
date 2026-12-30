@@ -33,6 +33,8 @@ enum SubscriptionStatus {
 enum PurchaseStatus {
   COMPLETED
   REFUNDED
+  // The customer disputed the payment with their bank: no access until it is won.
+  DISPUTED
 }
 
 // ─── Models ───────────────────────────────────────────────────────────────────

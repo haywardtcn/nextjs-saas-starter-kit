@@ -271,6 +271,7 @@
       "renewsOn": "Renews on {date}",
       "trialEndsOn": "Free trial ends on {date}",
       "onFreePlan": "You are on the free plan",
+      "unpaidHint": "The last payment did not go through, so your plan is paused. Open the billing portal to pay the open invoice.",
       "free": "Free",
       "lifetimeAccess": "Lifetime access",
       "cancelsAtPeriodEnd": "Cancels at end of billing period",
@@ -466,6 +467,8 @@
     "changeEmail": "Confirm the change of address on {site}",
     "subscriptionCancelled": "Your {site} subscription has been cancelled",
     "contact": "Contact form: {from}",
+    "ownerAlert": "Action needed on {site}: {summary}",
+    "ownerAlertBody": "This was sent by {site}, because it needs a person to look at it.",
     "newsletterConfirm": "Confirm your spot on the {site} waitlist",
     "newsletterWelcome": "You're on the list",
     "welcomeBody": {

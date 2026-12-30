@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { stripe } from "@/lib/stripe"
 import { prisma } from "@/lib/prisma"
-import { subscriptionDates } from "@/lib/billing"
+import { checkoutOutcome, disputeSuspendsAccess, subscriptionDates } from "@/lib/billing"
+import { alertOwner } from "@/lib/alert"
 import type Stripe from "stripe"
 import { emailEnabled } from "@/lib/email-transport"
 
@@ -41,19 +42,23 @@ export async function POST(req: NextRequest) {
         console.error(`Delayed payment failed for checkout ${session.id}: nothing was granted`)
         break
       }
-      case "customer.subscription.updated": {
-        const subscription = event.data.object as Stripe.Subscription
-        await handleSubscriptionUpdated(subscription)
-        break
-      }
+      case "customer.subscription.updated":
       case "customer.subscription.deleted": {
         const subscription = event.data.object as Stripe.Subscription
-        await handleSubscriptionDeleted(subscription)
+        await syncSubscription(subscription.id)
         break
       }
       case "invoice.payment_failed": {
         const invoice = event.data.object as Stripe.Invoice
-        await handlePaymentFailed(invoice)
+        // In Stripe API 2026, subscription reference is in invoice.parent.subscription_details.subscription
+        const ref = invoice.parent?.subscription_details?.subscription
+        if (ref) await syncSubscription(typeof ref === "string" ? ref : ref.id)
+        break
+      }
+      case "charge.dispute.created":
+      case "charge.dispute.closed": {
+        const dispute = event.data.object as Stripe.Dispute
+        await handleDispute(dispute.id)
         break
       }
       case "charge.refunded": {
@@ -64,6 +69,12 @@ export async function POST(req: NextRequest) {
     }
   } catch (err) {
     console.error(`Webhook handler error for ${event.type}:`, err)
+    // The 500 makes Stripe deliver the event again for days, so once the cause
+    // is fixed (usually a missing Plan row) the grant happens by itself.
+    await alertOwner(`webhook:${event.id}`, "A Stripe event could not be processed", {
+      Event: `${event.type} (${event.id})`,
+      Problem: err instanceof Error ? err.message : String(err),
+    })
     return NextResponse.json({ error: "Webhook handler failed" }, { status: 500 })
   }
 
@@ -88,10 +99,10 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
 
   const item = subscription.items.data[0]
   const priceId = item?.price.id
-  if (!priceId) return
-
-  const plan = await prisma.plan.findUnique({ where: { stripePriceId: priceId } })
-  if (!plan) return
+  const plan = priceId ? await prisma.plan.findUnique({ where: { stripePriceId: priceId } }) : null
+  // The customer has paid. Answering 200 here used to lose the payment: no
+  // access, no retry, nothing in the log.
+  if (!plan) throw new Error(`Subscription ${subscription.id} was paid, but no Plan has the price ${priceId}`)
 
   const { currentPeriodStart, currentPeriodEnd, trialEndsAt } = subscriptionDates(subscription)
 
@@ -103,8 +114,20 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
   // event.id is the more general webhook-idempotency pattern.)
   const existingSub = await prisma.subscription.findUnique({
     where: { userId: session.metadata.userId },
-    select: { stripeSubscriptionId: true },
+    select: { stripeSubscriptionId: true, status: true },
   })
+  const outcome = checkoutOutcome(existingSub, {
+    id: subscription.id,
+    status: mapSubscriptionStatus(subscription.status),
+  })
+  if (outcome === "ignore") return
+  if (outcome === "duplicate") {
+    await alertOwner(`duplicate:${subscription.id}`, "A customer has two live subscriptions", {
+      User: session.metadata.userId,
+      Kept: subscription.id,
+      "To cancel and refund": existingSub?.stripeSubscriptionId,
+    })
+  }
   const isNewSubscription = existingSub?.stripeSubscriptionId !== subscription.id
 
   await prisma.subscription.upsert({
@@ -145,7 +168,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
       user.name ?? "",
       plan.name,
       plan.price,
-      "usd",
+      item.price.currency,
       longDate(currentPeriodEnd),
       // Nothing has been charged yet on a trial, so the email says when the
       // first charge happens instead of announcing an active subscription.
@@ -175,13 +198,16 @@ async function handleOneTimeCheckout(session: Stripe.Checkout.Session) {
   if (session.payment_status !== "paid" && session.payment_status !== "no_payment_required") return
 
   const plan = await prisma.plan.findUnique({ where: { id: planId } })
-  if (!plan) return
+  if (!plan) throw new Error(`Payment ${paymentIntentId} was taken, but the Plan ${planId} does not exist`)
 
   const existing = await prisma.purchase.findUnique({
     where: { stripePaymentIntentId: paymentIntentId },
     select: { id: true },
   })
   const isNewPurchase = !existing
+  // This event may be days old: a failed one is retried, and meanwhile the
+  // payment can have been refunded or disputed, with no row yet to mark.
+  const status = isNewPurchase ? await paymentStanding(paymentIntentId) : "COMPLETED"
 
   await prisma.purchase.upsert({
     where: { stripePaymentIntentId: paymentIntentId },
@@ -193,10 +219,11 @@ async function handleOneTimeCheckout(session: Stripe.Checkout.Session) {
       stripeCheckoutSessionId: session.id,
       amount: session.amount_total ?? plan.price,
       currency: session.currency ?? "usd",
+      status,
     },
   })
 
-  if (isNewPurchase && emailEnabled()) {
+  if (isNewPurchase && status === "COMPLETED" && emailEnabled()) {
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: { email: true, name: true },
@@ -214,11 +241,29 @@ async function handleOneTimeCheckout(session: Stripe.Checkout.Session) {
   }
 }
 
-async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
-  const existing = await prisma.subscription.findUnique({
-    where: { stripeSubscriptionId: subscription.id },
-  })
+/** What became of a payment since: still ours, refunded in full, or disputed. */
+async function paymentStanding(paymentIntentId: string): Promise<"COMPLETED" | "REFUNDED" | "DISPUTED"> {
+  const intent = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ["latest_charge"] })
+  const charge = typeof intent.latest_charge === "string" ? null : intent.latest_charge
+  if (charge?.refunded) return "REFUNDED"
+  return charge?.disputed ? "DISPUTED" : "COMPLETED"
+}
+
+/**
+ * Copies a subscription from Stripe to its row.
+ *
+ * The event says which one changed, never what it looks like: events arrive in
+ * any order, and an old "past due" delivered after the payment that fixed it
+ * used to lock out a customer who had paid. Reading the subscription as it is
+ * now gives the right answer whatever arrived first.
+ */
+async function syncSubscription(id: string) {
+  const existing = await prisma.subscription.findUnique({ where: { stripeSubscriptionId: id } })
+  // Not stored yet, or not ours: the checkout handler reads Stripe too, so it
+  // will store the current state when its own event arrives.
   if (!existing) return
+
+  const subscription = await stripe.subscriptions.retrieve(id)
 
   const item = subscription.items.data[0]
   const priceId = item?.price.id
@@ -253,24 +298,40 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
       )
     }
   }
+
+  // Last, so the status above is stored whatever happens: a price changed in
+  // the portal to one no Plan has.
+  if (priceId && !plan) throw new Error(`Subscription ${id} moved to the price ${priceId}, which no Plan has`)
 }
 
-async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
-  await prisma.subscription.updateMany({
-    where: { stripeSubscriptionId: subscription.id },
-    data: { status: "CANCELED" },
-  })
-}
+/**
+ * A customer asked their bank for the money back. A one-time purchase is
+ * suspended while the bank holds the money, and restored if you win. A
+ * subscription is left alone: whether to cancel it is your call, and the alert
+ * asks you to make it. Stripe gives a deadline to answer, hence the email.
+ */
+async function handleDispute(id: string) {
+  // Read as it is now, for the same reason as syncSubscription.
+  const dispute = await stripe.disputes.retrieve(id)
+  const paymentIntentId =
+    typeof dispute.payment_intent === "string" ? dispute.payment_intent : dispute.payment_intent?.id
 
-async function handlePaymentFailed(invoice: Stripe.Invoice) {
-  // In Stripe API 2026, subscription reference is in invoice.parent.subscription_details.subscription
-  const subRef = invoice.parent?.subscription_details?.subscription
-  if (!subRef) return
-  const subscriptionId = typeof subRef === "string" ? subRef : subRef.id
+  if (paymentIntentId) {
+    const suspend = disputeSuspendsAccess(dispute.status)
+    // Only between these two: a refunded purchase stays refunded.
+    await prisma.purchase.updateMany({
+      where: { stripePaymentIntentId: paymentIntentId, status: suspend ? "COMPLETED" : "DISPUTED" },
+      data: { status: suspend ? "DISPUTED" : "COMPLETED" },
+    })
+  }
 
-  await prisma.subscription.updateMany({
-    where: { stripeSubscriptionId: subscriptionId },
-    data: { status: "PAST_DUE" },
+  const dueBy = dispute.evidence_details?.due_by
+  await alertOwner(`dispute:${dispute.id}:${dispute.status}`, "A payment is disputed", {
+    Dispute: dispute.id,
+    Status: dispute.status,
+    Reason: dispute.reason,
+    Payment: paymentIntentId,
+    "Answer in Stripe by": dueBy ? longDate(new Date(dueBy * 1000)) : null,
   })
 }
 

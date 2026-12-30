@@ -21,8 +21,9 @@ const SETTINGS = "/dashboard/settings"
 
 // A subscription in any of these still bills, or is about to: deleting the
 // account under it would leave Stripe charging a customer who no longer exists
-// here. CANCELED, UNPAID and INCOMPLETE never resume on their own.
-const BILLING_STATUSES = ["ACTIVE", "PAST_DUE", "TRIALING"]
+// here. UNPAID is in: paying its open invoice makes it active again.
+// CANCELED and INCOMPLETE never resume on their own.
+const BILLING_STATUSES = ["ACTIVE", "PAST_DUE", "TRIALING", "UNPAID"]
 
 export async function linkProvider(formData: FormData) {
   const provider = String(formData.get("provider") ?? "")

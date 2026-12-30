@@ -31,6 +31,7 @@ Where to create them, and the callback URL each provider asks for: [OAuth provid
 |---|---|
 | `RESEND_API_KEY` | Enables all outgoing email: welcome, subscription, **magic link sign-in** and **password reset**. Without it, those two auth flows hide themselves in the UI. |
 | `EMAIL_FROM` | Sender identity, e.g. `"YourApp <hello@yourdomain.com>"`. The domain must be verified in Resend. |
+| `ALERT_EMAIL` | Where the app writes to you when something needs a person: a payment that granted nothing, a dispute. Unset, `NEXT_PUBLIC_CONTACT_EMAIL` is used; with neither, alerts are only in the logs. |
 
 Setup: create an account at [resend.com](https://resend.com), verify your domain, create an API key. The DMARC record to add, and what to do when an email does not arrive, are in [Email](./email.md). Another provider (SMTP, Postmark, SES): see [Your own email provider](./email-providers.md).
 

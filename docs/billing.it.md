@@ -4,7 +4,7 @@ description: Il modello dei dati, gli abbonamenti, i livelli di prezzo e cosa ha
 group: Pagamenti
 group_description: Abbonamenti, prove gratuite, pagamenti una tantum e a consumo, tasse e webhook di Stripe.
 translated_from: billing.md
-source_checksum: 97b723bc2e60
+source_checksum: a079972b1039
 ---
 
 # Pagamenti e abbonamenti
@@ -37,6 +37,8 @@ Ogni abbonamento e acquisto appartiene a un utente: il kit non ha organizzazioni
 ## Abbonamenti
 
 Il flusso: l'utente sceglie un piano su `/dashboard/billing`, `POST /api/checkout` valida il prezzo contro la tabella `Plan` e apre Stripe Checkout in modalità `subscription`, e il webhook (`/api/webhooks/stripe`) crea o aggiorna la riga `Subscription` quando arriva `checkout.session.completed`. Cambi di piano, disdette e metodi di pagamento li gestisce il Customer Portal di Stripe (`POST /api/billing/portal`): il kit **non** include logica di rateo dentro l'app, di proposito.
+
+**Pagamenti falliti.** Finché Stripe riprova la carta (`PAST_DUE`) l'utente mantiene l'accesso. Quando i tentativi sono finiti e l'abbonamento è `UNPAID`, l'accesso si ferma: la pagina dei pagamenti lo dice e porta al portale, dove pagare la fattura aperta lo ripristina. Le due liste sono `ACCESS_STATUSES` e `CHECKOUT_BLOCKING_STATUSES` in `src/lib/billing.ts`.
 
 Un utente con un abbonamento attivo non può avviare un secondo checkout; l'API risponde 400 e lo manda al portale.
 

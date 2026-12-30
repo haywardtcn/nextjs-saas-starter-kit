@@ -303,6 +303,28 @@ export async function sendContactMessage(fromEmail: string, name: string | undef
   })
 }
 
+/**
+ * To whoever runs the site, never to a customer (src/lib/alert.ts). Values are
+ * escaped: some of them, like an error message, can carry outside input.
+ */
+export async function sendOwnerAlert(to: string, summary: string, details: Record<string, string | null | undefined>) {
+  const t = await emailStrings()
+  const rows = Object.entries(details)
+    .filter(([, value]) => value)
+    .map(([name, value]) => `<p><strong>${escapeHtml(name)}:</strong> ${escapeHtml(String(value))}</p>`)
+    .join("")
+  return sendEmail({
+    kind: "owner-alert",
+    to,
+    subject: t("ownerAlert", { site: siteConfig.name, summary }),
+    html: baseTemplate(`
+    <p><strong>${escapeHtml(summary)}</strong></p>
+    <div class="highlight">${rows}</div>
+    <p>${t("ownerAlertBody", { site: siteConfig.name })}</p>
+  `),
+  })
+}
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")

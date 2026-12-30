@@ -58,7 +58,7 @@ export default async function BillingPage() {
       ? entitlement.subscription
       : entitlement.kind === "lifetime"
         ? entitlement.subscription
-        : null
+        : entitlement.unpaid
   const [invoices, discounts] = await Promise.all([
     getInvoices(user?.stripeCustomerId ?? null),
     getDiscounts(!purchase && subscription ? subscription.stripeSubscriptionId : null),
@@ -67,7 +67,7 @@ export default async function BillingPage() {
   // Metered plans are excluded from the grid: they exist for the usage-based
   // example (docs/billing.md) and would be confusing as a self-serve card.
   const planRows =
-    entitlement.kind === "free"
+    entitlement.kind === "free" && !entitlement.unpaid
       ? await prisma.plan.findMany({
         where: {
           isActive: true,
@@ -135,7 +135,9 @@ export default async function BillingPage() {
           <CardDescription>
             {purchase
               ? t("purchasedOn", { date: purchaseDate ?? "" })
-              : trialEndDate
+              : entitlement.kind === "free" && entitlement.unpaid
+                ? t("unpaidHint")
+                : trialEndDate
                 ? t("trialEndsOn", { date: trialEndDate })
                 : subscription
                   ? t("renewsOn", { date: renewalDate ?? "" })

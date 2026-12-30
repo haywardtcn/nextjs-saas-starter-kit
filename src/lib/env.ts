@@ -76,6 +76,7 @@ export const envSchema = z
     RESEND_API_KEY: prefixed("re_", "RESEND_API_KEY"),
     RESEND_AUDIENCE_ID: optional,
     EMAIL_FROM: optional,
+    ALERT_EMAIL: optional,
 
     KIT_SITE: flag,
     WAITLIST_ENABLED: flag,
