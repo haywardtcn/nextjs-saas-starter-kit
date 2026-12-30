@@ -1,7 +1,6 @@
 /**
  * Slim amber notice for the email-dependent auth pages (signup, password
- * reset): tells demo visitors why the flow is disconnected there, and
- * self-hosters what to wire up. Copy is provided by each page.
+ * reset): tells whoever deploys the app what to wire up. Copy is provided by each page.
  */
 export function AuthNotice({ children }: { children: React.ReactNode }) {
   return (

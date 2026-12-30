@@ -29,7 +29,6 @@ describe("parseEnv", () => {
           STRIPE_PRO_PRICE_ID: "",
           RESEND_API_KEY: "",
           EMAIL_FROM: "",
-          DEMO_MODE: "",
           KIT_SITE: "",
         }),
       ),
@@ -142,9 +141,9 @@ describe("production-only rules", () => {
 
 describe("flags", () => {
   it('accepts only "true" and "false"', () => {
-    expect(() => parseEnv(base({ DEMO_MODE: "true" }))).not.toThrow()
-    expect(() => parseEnv(base({ DEMO_MODE: "false" }))).not.toThrow()
-    expect(() => parseEnv(base({ DEMO_MODE: "1" }))).toThrow(/DEMO_MODE/)
+    expect(() => parseEnv(base({ KIT_SITE: "true" }))).not.toThrow()
+    expect(() => parseEnv(base({ KIT_SITE: "false" }))).not.toThrow()
+    expect(() => parseEnv(base({ WAITLIST_ENABLED: "1" }))).toThrow(/WAITLIST_ENABLED/)
     expect(() => parseEnv(base({ KIT_SITE: "yes" }))).toThrow(/KIT_SITE/)
   })
 })
@@ -220,10 +219,6 @@ describe("envWarnings", () => {
     expect(warnings).toHaveLength(1)
     expect(warnings[0]).toMatch(/test key/)
     expect(warnings[0]).toMatch(/nobody is paying/)
-  })
-
-  it("lets a demo on test keys on purpose silence the Stripe warning", () => {
-    expect(envWarnings(live({ ...stripe, DEMO_MODE: "true" }))).toEqual([])
   })
 
   it("does not warn about test keys on localhost, where npm start runs a production build", () => {

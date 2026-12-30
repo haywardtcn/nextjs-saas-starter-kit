@@ -13,6 +13,9 @@
 # testing
 /coverage
 
+# database copies: every account of your users is in there
+/backups
+
 # next.js
 /.next/
 /out/

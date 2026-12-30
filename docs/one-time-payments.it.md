@@ -3,7 +3,7 @@ title: Pagamenti una tantum
 description: Piani a vita, metodi di pagamento differiti e rimborsi.
 group: Pagamenti
 translated_from: one-time-payments.md
-source_checksum: 0130125ea4a6
+source_checksum: 669db34776cc
 ---
 
 # Pagamenti una tantum
@@ -17,6 +17,10 @@ Un piano con `interval: "ONE_TIME"` (il piano «Lifetime» del seed) passa invec
 ## Rimborsi
 
 Su `charge.refunded` il webhook segna l'acquisto come `REFUNDED`, il che toglie il diritto d'accesso. I rimborsi parziali lasciano l'acquisto intatto; solo un rimborso totale lo revoca.
+
+## Contestazioni
+
+Quando un cliente chiede alla banca di riavere i soldi, il webhook segna l'acquisto come `DISPUTED`, il che toglie il diritto d'accesso, e ti manda un'email con la scadenza per rispondere. Se vinci, l'accesso torna. Una richiesta di informazioni, in cui la banca non ha ancora preso i soldi, manda solo l'email. Anche un pagamento di abbonamento contestato manda solo l'email: disdire l'abbonamento è una decisione tua.
 
 ## Chi ha comprato a vita e ha un vecchio abbonamento
 

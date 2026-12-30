@@ -8,7 +8,6 @@ import { signInWithPassword, signInWithMagicLink } from "@/app/actions/auth"
 import { LogoMark } from "@/components/logo"
 import { PendingButton } from "@/components/auth/pending-button"
 import { Input } from "@/components/ui/input"
-import { siteConfig } from "@/config/site"
 import { emailEnabled } from "@/lib/email-transport"
 import { enabledOAuthProviders } from "@/lib/oauth-providers"
 
@@ -27,21 +26,15 @@ export default async function LoginPage({
     ? (t.has(`errors.${error}`) ? t(`errors.${error}`) : t("errors.generic"))
     : null
 
-  // Demo deployments disable real OAuth (no personal data collected) and
-  // offer one-click sign-in to shared fixture accounts instead.
-  const isDemo = process.env.DEMO_MODE === "true"
   // Magic link needs email configured; without it the kit still offers
   // OAuth and email+password.
   const hasMagicLink = emailEnabled()
   // A provider button shows only when its keys are set, or a click would end on
-  // an error page. The demo shows both, disabled, as part of the showcase.
-  const providers = isDemo ? ["google", "github"] : enabledOAuthProviders()
+  // an error page.
+  const providers = enabledOAuthProviders()
   const hasGoogle = providers.includes("google")
   const hasGithub = providers.includes("github")
 
-  // Marketing deployments delegate sign-in to the demo deployment
-  // (same place the navbar and footer already point).
-  if (!isDemo && siteConfig.links.demo) redirect(siteConfig.links.demo)
 
   return (
     <div className="flex flex-col gap-4">
@@ -52,7 +45,7 @@ export default async function LoginPage({
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">{t("title")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {isDemo ? t("subtitleDemo") : t("subtitle")}
+            {t("subtitle")}
           </p>
         </div>
 
@@ -69,7 +62,6 @@ export default async function LoginPage({
               }}
             >
               <PendingButton
-                disabled={isDemo}
                 className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-border bg-background px-4 text-sm font-semibold text-foreground transition-all hover:-translate-y-0.5 hover:bg-secondary hover:shadow-soft disabled:pointer-events-none disabled:opacity-45"
               >
                 <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
@@ -95,7 +87,6 @@ export default async function LoginPage({
               }}
             >
               <PendingButton
-                disabled={isDemo}
                 className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-border bg-background px-4 text-sm font-semibold text-foreground transition-all hover:-translate-y-0.5 hover:bg-secondary hover:shadow-soft disabled:pointer-events-none disabled:opacity-45"
               >
                 <GithubIcon className="h-[18px] w-[18px]" />
@@ -104,153 +95,71 @@ export default async function LoginPage({
             </form>
           )}
 
-          {isDemo && (
-            <p className="text-center text-xs text-muted-foreground">
-              {t("demoOauth")}
-              <br />
-              {t.rich("demoEmailFlows", {
-                signup: (chunks) => (
-                  <Link href="/signup" className="underline underline-offset-4 hover:text-foreground">
-                    {chunks}
-                  </Link>
-                ),
-                reset: (chunks) => (
-                  <Link href="/forgot-password" className="underline underline-offset-4 hover:text-foreground">
-                    {chunks}
-                  </Link>
-                ),
-              })}
-            </p>
-          )}
         </div>
 
-        {!isDemo && (
-          <>
-            {/* "Or with email" separates the providers from the form: with no
-                provider configured there is nothing above it to separate. */}
-            {(hasGoogle || hasGithub) && (
-              <div className="relative my-6">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t border-border" />
-                </div>
-                <div className="relative flex justify-center">
-                  <span className="bg-card px-2 text-xs text-muted-foreground">{t("dividerEmail")}</span>
-                </div>
-              </div>
-            )}
-
-            {errorMessage && (
-              <p className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-center text-sm text-destructive">
-                {errorMessage}
-              </p>
-            )}
-            {reset === "1" && (
-              <p className="mb-4 rounded-lg border border-primary/30 bg-primary/10 px-4 py-2.5 text-center text-sm text-primary">
-                {t("passwordUpdated")}
-              </p>
-            )}
-
-            <form action={signInWithPassword} className="flex flex-col gap-3">
-              <Input name="email" type="email" placeholder={t("emailPlaceholder")} autoComplete="email" required className="h-12 rounded-full px-4" />
-              <Input name="password" type="password" placeholder={t("passwordPlaceholder")} autoComplete="current-password" required className="h-12 rounded-full px-4" />
-              <PendingButton className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-all hover:-translate-y-0.5 hover:shadow-soft disabled:pointer-events-none disabled:opacity-80">
-                {t("submit")}
-              </PendingButton>
-              {hasMagicLink && (
-                // Same email field, different submit: sends a one-time sign-in
-                // link instead of checking the password. formNoValidate because
-                // the password field is irrelevant for this path.
-                <PendingButton
-                  formAction={signInWithMagicLink}
-                  formNoValidate
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border px-4 text-sm font-semibold text-foreground transition-all hover:-translate-y-0.5 hover:bg-secondary hover:shadow-soft disabled:pointer-events-none disabled:opacity-80"
-                >
-                  {t("magicLink")}
-                </PendingButton>
-              )}
-            </form>
-
-            {/* Shown to everyone, on purpose. Accounts with two-factor on are
-                not sent a magic link, because a link would sign them in without
-                ever asking the authenticator. Saying so only to those accounts
-                would answer "does this address exist, and does it have 2FA" to
-                anyone who asked, so the line is addressed to the room. */}
-            {hasMagicLink && (
-              <p className="mt-3 text-center text-xs text-muted-foreground">
-                {t("magicLinkTwoFactorNote")}
-              </p>
-            )}
-
-            <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
-              <Link href="/forgot-password" className="underline underline-offset-4 hover:text-foreground">
-                {t("forgot")}
-              </Link>
-              <Link href="/signup" className="underline underline-offset-4 hover:text-foreground">
-                {t("noAccount")}
-              </Link>
+        {/* "Or with email" separates the providers from the form: with no
+            provider configured there is nothing above it to separate. */}
+        {(hasGoogle || hasGithub) && (
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-border" />
             </div>
-          </>
+            <div className="relative flex justify-center">
+              <span className="bg-card px-2 text-xs text-muted-foreground">{t("dividerEmail")}</span>
+            </div>
+          </div>
         )}
 
-        {isDemo && (
-          <>
-            <div className="relative my-6">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-border" />
-              </div>
-              <div className="relative flex justify-center">
-                <span className="bg-card px-2 text-xs text-muted-foreground">{t("dividerDemo")}</span>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-3">
-              <form
-                action={async (formData: FormData) => {
-                  "use server"
-                  await auth.api.demoSignIn({
-                    body: { role: String(formData.get("role") ?? "user") },
-                    headers: await headers(),
-                  })
-                  redirect("/dashboard")
-                }}
-              >
-                <input type="hidden" name="role" value="user" />
-                <PendingButton className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-all hover:-translate-y-0.5 hover:shadow-soft disabled:pointer-events-none disabled:opacity-80">
-                  <span>▶</span> {t("exploreUser")}
-                </PendingButton>
-              </form>
-
-              <form
-                action={async (formData: FormData) => {
-                  "use server"
-                  await auth.api.demoSignIn({
-                    body: { role: String(formData.get("role") ?? "admin") },
-                    headers: await headers(),
-                  })
-                  redirect("/admin")
-                }}
-              >
-                <input type="hidden" name="role" value="admin" />
-                <PendingButton className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-primary/40 px-4 text-sm font-semibold text-primary transition-all hover:-translate-y-0.5 hover:bg-primary/5 hover:shadow-soft disabled:pointer-events-none disabled:opacity-80">
-                  <span>🛡</span> {t("exploreAdmin")}
-                </PendingButton>
-              </form>
-
-              <p className="text-center text-xs text-muted-foreground">
-                {t("demoAccounts")}
-              </p>
-              {/* What a visitor of a public demo shares with the others, and where the
-                  policy is. The settings page shows other visitors only part of an IP. */}
-              <p className="text-center text-xs text-muted-foreground">
-                {t.rich("demoPrivacy", {
-                  privacy: (chunks) => (
-                    <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">{chunks}</Link>
-                  ),
-                })}
-              </p>
-            </div>
-          </>
+        {errorMessage && (
+          <p className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-center text-sm text-destructive">
+            {errorMessage}
+          </p>
         )}
+        {reset === "1" && (
+          <p className="mb-4 rounded-lg border border-primary/30 bg-primary/10 px-4 py-2.5 text-center text-sm text-primary">
+            {t("passwordUpdated")}
+          </p>
+        )}
+
+        <form action={signInWithPassword} className="flex flex-col gap-3">
+          <Input name="email" type="email" placeholder={t("emailPlaceholder")} autoComplete="email" required className="h-12 rounded-full px-4" />
+          <Input name="password" type="password" placeholder={t("passwordPlaceholder")} autoComplete="current-password" required className="h-12 rounded-full px-4" />
+          <PendingButton className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-all hover:-translate-y-0.5 hover:shadow-soft disabled:pointer-events-none disabled:opacity-80">
+            {t("submit")}
+          </PendingButton>
+          {hasMagicLink && (
+            // Same email field, different submit: sends a one-time sign-in
+            // link instead of checking the password. formNoValidate because
+            // the password field is irrelevant for this path.
+            <PendingButton
+              formAction={signInWithMagicLink}
+              formNoValidate
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border px-4 text-sm font-semibold text-foreground transition-all hover:-translate-y-0.5 hover:bg-secondary hover:shadow-soft disabled:pointer-events-none disabled:opacity-80"
+            >
+              {t("magicLink")}
+            </PendingButton>
+          )}
+        </form>
+
+        {/* Shown to everyone, on purpose. Accounts with two-factor on are
+            not sent a magic link, because a link would sign them in without
+            ever asking the authenticator. Saying so only to those accounts
+            would answer "does this address exist, and does it have 2FA" to
+            anyone who asked, so the line is addressed to the room. */}
+        {hasMagicLink && (
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            {t("magicLinkTwoFactorNote")}
+          </p>
+        )}
+
+        <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
+          <Link href="/forgot-password" className="underline underline-offset-4 hover:text-foreground">
+            {t("forgot")}
+          </Link>
+          <Link href="/signup" className="underline underline-offset-4 hover:text-foreground">
+            {t("noAccount")}
+          </Link>
+        </div>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
           By signing in, you agree to our{" "}

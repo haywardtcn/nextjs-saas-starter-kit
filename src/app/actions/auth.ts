@@ -1,6 +1,6 @@
 "use server"
 
-import { headers } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { APIError } from "better-auth/api"
 import { hasWebAddress } from "@/lib/display-name"
@@ -8,9 +8,11 @@ import { z } from "zod"
 import { auth } from "@/auth"
 import { prisma } from "@/lib/prisma"
 import { passwordSchema } from "@/lib/password"
+import { allowAuthAttempt } from "@/lib/auth-limits"
 import { checkRateLimit, rateLimitKeyFromIp } from "@/lib/rate-limit"
 import { BACKUP_CODE_LENGTH, normalizeBackupCode } from "@/lib/backup-codes"
 import { emailEnabled } from "@/lib/email-transport"
+import { SIGNUP_PROOF_MAX_AGE, signupProofCookieName } from "@/lib/signup-proof"
 
 // Every action here calls auth.api.* and then redirects OUTSIDE the try block.
 // redirect() works by throwing, so a redirect inside a try is caught by the
@@ -20,6 +22,22 @@ import { emailEnabled } from "@/lib/email-transport"
 export async function signOutAction() {
   await auth.api.signOut({ headers: await headers() })
   redirect("/")
+}
+
+// Where the verification link lands (src/app/(auth)/verified/route.ts).
+const VERIFIED = "/verified"
+
+/** Marks this browser as the one that knows the account's password (src/lib/signup-proof.ts). */
+async function rememberSignup(userId: string) {
+  const name = signupProofCookieName()
+  // Lax, not strict: the click comes from a mail client, which is another site.
+  ;(await cookies()).set(name, userId, {
+    httpOnly: true,
+    secure: name.startsWith("__Host-"),
+    sameSite: "lax",
+    path: "/",
+    maxAge: SIGNUP_PROOF_MAX_AGE,
+  })
 }
 
 const emailSchema = z.email()
@@ -43,24 +61,18 @@ export async function signInWithPassword(formData: FormData) {
 
   // Better Auth's own limiter runs in its HTTP router (onRequest), and
   // auth.api.signInEmail called from here never passes through it: until 2.7.1
-  // this form had no limit at all, while the docs said it had one. Two
-  // counters, because they stop different things. Per address, five tries in
-  // fifteen minutes stop a guessing run on one account; per IP, twenty stop
-  // one machine walking a list of addresses, which the per-address counter
-  // never sees. A typo or two from a real person stays well inside both.
-  // Checked before the password, so a refused attempt costs no bcrypt.
-  if (
-    !(await checkRateLimit(await rateLimitKeyFromIp("signin-ip"), 20)) ||
-    !(await checkRateLimit(`signin:${email}`, 5))
-  ) {
-    redirect("/login?error=rate")
-  }
+  // this form had no limit at all, while the docs said it had one. The numbers
+  // are in src/lib/auth-limits.ts. Checked before the password, so a refused
+  // attempt costs no bcrypt.
+  if (!(await allowAuthAttempt("signin", email))) redirect("/login?error=rate")
 
   // Set inside the try, acted on outside it, because redirect() throws.
   let needsSecondFactor = false
+  let unverified = false
   try {
     const result = await auth.api.signInEmail({
-      body: { email, password },
+      // callbackURL is where the link of an unverified account lands.
+      body: { email, password, callbackURL: VERIFIED },
       headers: await headers(),
     })
     // With two-factor on, the password alone does NOT open a session: the
@@ -72,8 +84,17 @@ export async function signInWithPassword(formData: FormData) {
   } catch (error) {
     // One generic message for every failure mode: never reveal whether the
     // email exists or has a password.
-    if (error instanceof APIError) redirect("/login?error=credentials")
-    throw error
+    if (!(error instanceof APIError)) throw error
+    // The one exception, and it reveals nothing: the library checks the
+    // password first, so only somebody who knows it gets this far. A new link
+    // is on its way (`sendOnSignIn` in src/auth.ts).
+    unverified = error.body?.code === "EMAIL_NOT_VERIFIED"
+    if (!unverified) redirect("/login?error=credentials")
+  }
+  if (unverified) {
+    const user = await prisma.user.findUnique({ where: { email }, select: { id: true } })
+    if (user) await rememberSignup(user.id)
+    redirect("/login?error=unverified")
   }
   redirect(needsSecondFactor ? "/2fa" : "/dashboard")
 }
@@ -85,7 +106,7 @@ export async function signInWithMagicLink(formData: FormData) {
       .toLowerCase()
   )
   if (!parsed.success) redirect("/login?error=email")
-  if (!(await checkRateLimit(`magic:${parsed.data}`, 3))) redirect("/login?error=rate")
+  if (!(await allowAuthAttempt("magic", parsed.data))) redirect("/login?error=rate")
 
   // Two-factor accounts do not get a magic link. This check keeps the form's
   // answer plain; the rule itself is enforced where the session is created
@@ -185,8 +206,6 @@ export async function verifyTwoFactorBackupCode(formData: FormData) {
 // ─── Sign up ──────────────────────────────────────────────────────────────────
 
 export async function registerUser(formData: FormData) {
-  // The demo showcases this page with the form disabled; reject direct POSTs too.
-  if (process.env.DEMO_MODE === "true") redirect("/login")
   const parsed = signupSchema.safeParse({
     name: String(formData.get("name") ?? "").trim() || undefined,
     email: String(formData.get("email") ?? "")
@@ -196,12 +215,18 @@ export async function registerUser(formData: FormData) {
   })
   if (!parsed.success) redirect("/signup?error=invalid")
   const { name, email, password } = parsed.data
-  if (!(await checkRateLimit(`signup:${email}`, 3))) redirect("/signup?error=rate")
+  if (!(await allowAuthAttempt("signup", email))) redirect("/signup?error=rate")
 
   const existing = await prisma.user.findUnique({ where: { email } })
   // Nudge existing accounts to /login (they can add a password from Settings
   // or via the reset flow). Message stays generic about which methods exist.
-  if (existing) redirect("/signup?error=exists")
+  if (existing?.emailVerified || (existing && !emailEnabled())) redirect("/signup?error=exists")
+  // Signed up before and never confirmed: a new link. The password typed now is
+  // not stored, and this browser gets no proof, so the click will ask for one.
+  if (existing) {
+    await auth.api.sendVerificationEmail({ body: { email, callbackURL: VERIFIED } })
+    redirect("/verify-request?type=signup")
+  }
 
   try {
     // `name` is optional on this form but required by the library, so an empty
@@ -209,19 +234,18 @@ export async function registerUser(formData: FormData) {
     // the 2.0 migration uses to backfill users who never had a name, and the
     // two agreeing is deliberate: a name is never blank anywhere.
     //
-    // Signing up also signs in (autoSignIn) and, when email is configured,
-    // sends the verification email (emailVerification.sendOnSignUp). The 1.x
-    // flow achieved both by sending a magic link instead; the destination is
-    // the same and there is one fewer trick in the middle.
-    await auth.api.signUpEmail({
-      body: { email, password, name: name ?? email.split("@")[0] },
+    // Without email configured, signing up also signs in. With it, the account
+    // waits for the link in the verification email (src/auth.ts).
+    const { user } = await auth.api.signUpEmail({
+      body: { email, password, name: name ?? email.split("@")[0], callbackURL: VERIFIED },
       headers: await headers(),
     })
+    if (emailEnabled()) await rememberSignup(user.id)
   } catch (error) {
     if (error instanceof APIError) redirect("/signup?error=invalid")
     throw error
   }
-  redirect("/dashboard")
+  redirect(emailEnabled() ? "/verify-request?type=signup" : "/dashboard")
 }
 
 // ─── Password reset ───────────────────────────────────────────────────────────
@@ -234,8 +258,6 @@ export async function registerUser(formData: FormData) {
 // which is what the bump was imitating.
 
 export async function requestPasswordReset(formData: FormData) {
-  // The demo showcases this page with the form disabled; reject direct POSTs too.
-  if (process.env.DEMO_MODE === "true") redirect("/login")
   const parsed = emailSchema.safeParse(
     String(formData.get("email") ?? "")
       .trim()
@@ -243,7 +265,7 @@ export async function requestPasswordReset(formData: FormData) {
   )
   // Whatever happens, land on the same confirmation: the response must not
   // reveal whether an account exists.
-  if (parsed.success && (await checkRateLimit(`reset:${parsed.data}`, 3)) && emailEnabled()) {
+  if (parsed.success && (await allowAuthAttempt("reset", parsed.data)) && emailEnabled()) {
     try {
       await auth.api.requestPasswordReset({
         body: { email: parsed.data, redirectTo: "/reset-password" },

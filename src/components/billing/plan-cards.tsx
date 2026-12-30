@@ -129,12 +129,12 @@ export function PlanCards({
 }: {
   plans: PlanCardData[]
   currentPlanId?: string | null
-  // True when checkout can't work here (no Stripe key, or demo mode): buttons
+  // True when checkout can't work here (no Stripe key): buttons
   // render disabled and disabledNote explains why.
   checkoutDisabled?: boolean
   disabledNote?: string
   // When set, cards link here instead of starting a checkout: used on public
-  // pages (demo landing) where the visitor has no session yet.
+  // pages (the landing) where the visitor has no session yet.
   ctaHref?: string
   contactCard?: ContactCardData
 }) {

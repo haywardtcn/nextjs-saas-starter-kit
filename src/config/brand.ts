@@ -60,7 +60,7 @@ export const brand = {
 /**
  * Inline CSS overriding the neutral token defaults with the brand colors.
  * Applied at :root with !important so it wins in both light and dark. Returns
- * "" when no override is configured, so the kit and demo stay neutral.
+ * "" when no override is configured, so the kit stays neutral.
  *
  * On the kit's site the full palette above is laid down first, then any env
  * override is applied on top of it.

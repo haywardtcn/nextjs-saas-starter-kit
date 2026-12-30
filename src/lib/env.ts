@@ -76,18 +76,13 @@ export const envSchema = z
     RESEND_API_KEY: prefixed("re_", "RESEND_API_KEY"),
     RESEND_AUDIENCE_ID: optional,
     EMAIL_FROM: optional,
+    ALERT_EMAIL: optional,
+    TRUSTED_PROXY_COUNT: z.string().regex(/^\d*$/, "must be a number, like 1").optional(),
 
     KIT_SITE: flag,
-    DEMO_MODE: flag,
     WAITLIST_ENABLED: flag,
 
-    // Read by the demo reset cron, which refuses to run without it. Not paired
-    // with DEMO_MODE on purpose: a demo with no scheduled reset is a working
-    // demo, so this is not a half-done configuration worth stopping a boot for.
-    CRON_SECRET: optional,
-
     NEXT_PUBLIC_APP_URL: optional,
-    NEXT_PUBLIC_DEMO_URL: optional,
     NEXT_PUBLIC_CONTACT_EMAIL: optional,
   })
   // Pairs that are useless alone. Each of these has a failure mode that only
@@ -189,9 +184,7 @@ function isLocalAddress(url: string): boolean {
  *
  * Warnings, not errors, because each has a legitimate use. `npm start` on your
  * own machine is a production build on localhost, a staging site runs on Stripe
- * test keys on purpose, and the kit's own demo (DEMO_MODE="true") does too, so
- * that one stays quiet there. Never suggest DEMO_MODE to silence a warning: it
- * turns off sign-up, passwords and 2FA, and lets the demo reset wipe the database.
+ * test keys on purpose.
  */
 export function envWarnings(source: EnvSource = process.env): string[] {
   if (source.NODE_ENV !== "production" || source.CI === "true") return []
@@ -211,11 +204,18 @@ export function envWarnings(source: EnvSource = process.env): string[] {
     )
   }
 
-  if (deployed && source.STRIPE_SECRET_KEY?.startsWith("sk_test_") && source.DEMO_MODE !== "true") {
+  if (deployed && source.STRIPE_SECRET_KEY?.startsWith("sk_test_")) {
     warnings.push(
       `[env] STRIPE_SECRET_KEY is a test key (sk_test_) on ${appUrl}. Checkout works, but nobody is paying: ` +
         "no card is ever charged. When you go live, switch to the live key (sk_live_) and the webhook secret of a live endpoint. " +
         "On a staging site this is expected.",
+    )
+  }
+
+  if (source.VERCEL && !(source.UPSTASH_REDIS_REST_URL && source.UPSTASH_REDIS_REST_TOKEN)) {
+    warnings.push(
+      "[env] UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are not set. Rate limits count in the memory of each instance, " +
+        "and on Vercel there are many, so somebody persistent gets far more tries than the limits say. A free Upstash database fixes it.",
     )
   }
 

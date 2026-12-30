@@ -18,8 +18,8 @@ const SECRET = "whsec_test_secret"
 
 const prismaMock = {
   user: { findUnique: vi.fn(), update: vi.fn() },
-  subscription: { upsert: vi.fn(), update: vi.fn(), updateMany: vi.fn(), findFirst: vi.fn() },
-  purchase: { create: vi.fn(), findFirst: vi.fn(), findUnique: vi.fn(), upsert: vi.fn() },
+  subscription: { upsert: vi.fn(), update: vi.fn(), updateMany: vi.fn(), findFirst: vi.fn(), findUnique: vi.fn() },
+  purchase: { updateMany: vi.fn(), create: vi.fn(), findFirst: vi.fn(), findUnique: vi.fn(), upsert: vi.fn() },
   plan: { findFirst: vi.fn(), findUnique: vi.fn() },
 }
 
@@ -34,12 +34,31 @@ const emailMock = {
 }
 vi.mock("@/lib/email", () => emailMock)
 
+const alertOwner = vi.fn()
+vi.mock("@/lib/alert", () => ({ alertOwner: (...a: unknown[]) => alertOwner(...a) }))
+
+// What Stripe answers when the handler asks for the current state. Signatures
+// stay real: only the calls that would open a connection are replaced.
+const remote = { subscription: vi.fn(), dispute: vi.fn(), paymentIntent: vi.fn() }
+vi.mock("@/lib/stripe", async () => {
+  const { default: StripeSdk } = await import("stripe")
+  return {
+    stripe: {
+      webhooks: new StripeSdk("sk_test_placeholder").webhooks, // gitleaks:allow (placeholder, not a key)
+      subscriptions: { retrieve: (...a: unknown[]) => remote.subscription(...a) },
+      disputes: { retrieve: (...a: unknown[]) => remote.dispute(...a) },
+      paymentIntents: { retrieve: (...a: unknown[]) => remote.paymentIntent(...a) },
+    },
+  }
+})
+
 const { POST } = await import("./route")
 
 const original = { ...process.env }
 
 beforeEach(() => {
   vi.clearAllMocks()
+  remote.paymentIntent.mockResolvedValue({ latest_charge: { refunded: false, disputed: false } })
   process.env.STRIPE_WEBHOOK_SECRET = SECRET
   process.env.STRIPE_SECRET_KEY = "sk_test_placeholder" // gitleaks:allow (placeholder, not a key)
 })
@@ -213,5 +232,100 @@ describe("POST /api/webhooks/stripe: a one-time purchase is granted only once it
     const response = await POST(signed(checkout("checkout.session.completed", "paid")) as never)
     expect(response.status).toBe(200)
     expect(prismaMock.purchase.upsert).toHaveBeenCalledOnce()
+  })
+})
+
+/** A subscription as Stripe returns it, with the fields the handler reads. */
+const stripeSub = (over: Record<string, unknown> = {}) => ({
+  id: "sub_1",
+  status: "active",
+  cancel_at_period_end: false,
+  trial_end: null,
+  items: { data: [{ price: { id: "price_1", currency: "eur" }, current_period_start: 1, current_period_end: 2 }] },
+  ...over,
+})
+
+describe("POST /api/webhooks/stripe: paid, and no plan to grant", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    prismaMock.plan.findUnique.mockResolvedValue(null)
+  })
+  afterEach(() => vi.restoreAllMocks())
+
+  // 200 here told Stripe all was well, and the payment was lost.
+  it("fails a subscription checkout so that Stripe retries, and tells the owner", async () => {
+    remote.subscription.mockResolvedValue(stripeSub())
+    const checkout = event("checkout.session.completed", { mode: "subscription", subscription: "sub_1", metadata: { userId: "u1" } })
+    expect((await POST(signed(checkout) as never)).status).toBe(500)
+    expect(alertOwner).toHaveBeenCalledWith(
+      "webhook:evt_test",
+      expect.any(String),
+      expect.objectContaining({ Problem: expect.stringContaining("price_1") })
+    )
+  })
+
+  it("does the same for a one-time payment", async () => {
+    const checkout = event("checkout.session.completed", {
+      mode: "payment", payment_intent: "pi_1", payment_status: "paid", metadata: { userId: "u1", planId: "gone" },
+    })
+    expect((await POST(signed(checkout) as never)).status).toBe(500)
+    expect(alertOwner).toHaveBeenCalledOnce()
+  })
+})
+
+describe("POST /api/webhooks/stripe: events out of order", () => {
+  beforeEach(() => {
+    prismaMock.subscription.findUnique.mockResolvedValue({ userId: "u1", cancelAtPeriodEnd: false })
+    prismaMock.plan.findUnique.mockResolvedValue({ id: "plan_1", name: "Pro", price: 900 })
+  })
+  const written = () => prismaMock.subscription.update.mock.calls[0][0].data.status
+
+  it("stores what Stripe says now, not what an old event says", async () => {
+    remote.subscription.mockResolvedValue(stripeSub({ status: "active" }))
+    await POST(signed(event("customer.subscription.updated", stripeSub({ status: "past_due" }))) as never)
+    expect(written()).toBe("ACTIVE")
+  })
+
+  it("does not mark a customer late for a failed payment that has since succeeded", async () => {
+    remote.subscription.mockResolvedValue(stripeSub({ status: "active" }))
+    const failed = event("invoice.payment_failed", { parent: { subscription_details: { subscription: "sub_1" } } })
+    await POST(signed(failed) as never)
+    expect(written()).toBe("ACTIVE")
+  })
+
+  it("does not grant a purchase refunded before its event got through", async () => {
+    prismaMock.purchase.findUnique.mockResolvedValue(null)
+    remote.paymentIntent.mockResolvedValue({ latest_charge: { refunded: true, disputed: false } })
+    const checkout = event("checkout.session.completed", {
+      mode: "payment", payment_intent: "pi_1", payment_status: "paid", metadata: { userId: "u1", planId: "plan_1" },
+    })
+    await POST(signed(checkout) as never)
+    expect(prismaMock.purchase.upsert.mock.calls[0][0].create.status).toBe("REFUNDED")
+    expect(emailMock.sendPurchaseConfirmation).not.toHaveBeenCalled()
+  })
+})
+
+describe("POST /api/webhooks/stripe: disputes", () => {
+  const dispute = async (type: string, status: string) => {
+    remote.dispute.mockResolvedValue({ id: "dp_1", status, reason: "fraudulent", payment_intent: "pi_1" })
+    expect((await POST(signed(event(type, { id: "dp_1" })) as never)).status).toBe(200)
+  }
+
+  it("suspends the purchase and tells the owner", async () => {
+    await dispute("charge.dispute.created", "needs_response")
+    expect(prismaMock.purchase.updateMany).toHaveBeenCalledWith({
+      where: { stripePaymentIntentId: "pi_1", status: "COMPLETED" },
+      data: { status: "DISPUTED" },
+    })
+    expect(alertOwner).toHaveBeenCalledOnce()
+  })
+
+  // The filter on DISPUTED is what keeps a refunded purchase refunded.
+  it("gives it back when the dispute is won", async () => {
+    await dispute("charge.dispute.closed", "won")
+    expect(prismaMock.purchase.updateMany).toHaveBeenCalledWith({
+      where: { stripePaymentIntentId: "pi_1", status: "DISPUTED" },
+      data: { status: "COMPLETED" },
+    })
   })
 })

@@ -1,12 +1,10 @@
 import Link from "next/link"
-import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { requestPasswordReset } from "@/app/actions/auth"
 import { LogoMark } from "@/components/logo"
 import { PendingButton } from "@/components/auth/pending-button"
 import { AuthNotice } from "@/components/auth/auth-notice"
 import { Input } from "@/components/ui/input"
-import { siteConfig } from "@/config/site"
 import { emailEnabled } from "@/lib/email-transport"
 
 export default async function ForgotPasswordPage({
@@ -17,15 +15,10 @@ export default async function ForgotPasswordPage({
   const { sent } = await searchParams
   const t = await getTranslations("auth.forgotPassword")
 
-  // On the public demo the page stays visible as a showcase, but the form is
-  // disabled: no email service is attached there.
-  const isDemo = process.env.DEMO_MODE === "true"
-  if (!isDemo && siteConfig.links.demo) redirect(siteConfig.links.demo)
-
   // Without an email service the reset link can never arrive: say so
   // honestly instead of pretending to send.
   const hasEmailService = emailEnabled()
-  const formDisabled = isDemo || !hasEmailService
+  const formDisabled = !hasEmailService
 
   return (
     <div className="flex flex-col gap-4">
@@ -38,24 +31,7 @@ export default async function ForgotPasswordPage({
           <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
 
-        {isDemo && (
-          <AuthNotice>
-            {t("demoNotice")}{" "}
-            {t.rich("demoNoticeExtra", {
-              resend: (chunks) => (
-                <a
-                  href="https://resend.com"
-                  className="underline underline-offset-2"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {chunks}
-                </a>
-              ),
-            })}
-          </AuthNotice>
-        )}
-        {!isDemo && !hasEmailService && (
+        {!hasEmailService && (
           <AuthNotice>
             {t.rich("noEmailService", {
               code: (chunks) => <code>{chunks}</code>,

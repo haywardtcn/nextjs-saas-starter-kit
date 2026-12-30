@@ -3,7 +3,7 @@ title: Webhook di Stripe
 description: Gli eventi da selezionare, le prove in locale e l'endpoint di produzione.
 group: Pagamenti
 translated_from: stripe-webhooks.md
-source_checksum: 073276837db5
+source_checksum: 828704e8a7ac
 ---
 
 # Webhook di Stripe
@@ -20,6 +20,15 @@ Il gestore tratta questi eventi; selezionali quando crei l'endpoint di produzion
 - `customer.subscription.deleted`
 - `invoice.payment_failed`
 - `charge.refunded`
+- `charge.dispute.created` e `charge.dispute.closed`
+
+**Se il tuo endpoint esiste già, aggiungi i due eventi delle contestazioni.** Stripe manda solo gli eventi a cui l'endpoint è iscritto.
+
+## Quando un evento non può essere gestito
+
+Un pagamento per un prezzo che nessuna riga `Plan` ha risponde 500 invece di 200. Stripe allora riprova per giorni, quindi il cliente ottiene l'accesso da solo appena correggi la riga, e tu ricevi un'email su `ALERT_EMAIL` ([Configurazione](./configuration.md)). La causa tipica è uno `stripePriceId` diverso tra Stripe e il tuo database.
+
+Gli eventi possono arrivare in ritardo o nell'ordine sbagliato. Il gestore usa un evento per sapere quale abbonamento è cambiato, poi chiede a Stripe il suo stato attuale: così un evento vecchio non può sovrascriverne uno più recente.
 
 ## Provare in locale
 

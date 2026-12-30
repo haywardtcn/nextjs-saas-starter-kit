@@ -12,6 +12,15 @@ The handler processes these events; select them when you create the production e
 - `customer.subscription.deleted`
 - `invoice.payment_failed`
 - `charge.refunded`
+- `charge.dispute.created` and `charge.dispute.closed`
+
+**If your endpoint already exists, add the two dispute events to it.** Stripe sends only what the endpoint is subscribed to.
+
+## When an event cannot be processed
+
+A payment for a price that no `Plan` row has answers 500 instead of 200. Stripe then retries for days, so the customer gets access by itself once you fix the row, and you are told by email at `ALERT_EMAIL` ([Configuration](./configuration.md)). The usual cause is a `stripePriceId` that differs between Stripe and your database.
+
+Events can arrive late or in the wrong order. The handler uses an event to learn which subscription changed, then asks Stripe for its current state, so an old event cannot overwrite a newer one.
 
 ## Testing locally
 

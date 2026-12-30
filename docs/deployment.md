@@ -48,8 +48,6 @@ npm run db:studio
 
 Find your user in the `User` table and set `role` to `ADMIN`. Your session re-reads the role within a minute, so the Admin Panel shortcut appears in your dashboard sidebar without signing out. From there you can promote other people from the panel itself, and the same minute applies to them.
 
+**The panel opens only with two-factor authentication on.** Without it you are sent to Settings to turn it on. More in [Security](./security.md).
+
 > Upgrading from a version before 1.6.4? The role used to be read only when a session was created, so this step appeared to do nothing until you signed out and back in. Nothing to migrate, the fix is in the code.
-
-## Optional: a public demo deployment
-
-A second instance, on its own database, that anybody can try without an account: [A public demo](./public-demo.md).

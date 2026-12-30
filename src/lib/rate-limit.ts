@@ -19,6 +19,8 @@
  * bill and your sending reputation — and bcrypt has nothing to do with those.
  */
 
+import { clientIp, ipBucket } from "@/lib/client-ip"
+
 const WINDOW_MS = 15 * 60 * 1000
 const MAX_ATTEMPTS = 5
 // Keep the in-memory map bounded: purge expired entries once it grows past this.
@@ -83,16 +85,38 @@ function sharedStore(): Store | null {
 }
 
 /**
- * Builds a rate-limit key for anonymous requests (public forms like contact
- * or newsletter) from the caller's IP. Call from a Server Action or Route
- * Handler; falls back to "unknown" when no forwarding header is present
+ * Builds a rate-limit key from the caller's IP (src/lib/client-ip.ts says which
+ * one that is). Call from a Server Action or Route Handler; falls back to
+ * "unknown" when there is no address to believe
  * (e.g. local dev), which still rate-limits globally rather than not at all.
  */
 export async function rateLimitKeyFromIp(scope: string): Promise<string> {
   const { headers } = await import("next/headers")
-  const h = await headers()
-  const ip = (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "unknown").trim()
-  return `${scope}:${ip}`
+  const ip = clientIp(await headers())
+  return `${scope}:${ip ? ipBucket(ip) : "unknown"}`
+}
+
+/**
+ * For API routes behind a sign-in: a 429 to return, or null to go on. Counted
+ * per account, because a user can change IP but not who they are.
+ */
+export async function apiRateLimit(scope: string, userId: string, max: number): Promise<Response | null> {
+  if (await checkRateLimit(`api-${scope}:${userId}`, max)) return null
+  return Response.json(
+    { error: "Too many requests. Try again in a few minutes." },
+    { status: 429, headers: { "Retry-After": String(WINDOW_MS / 1000) } }
+  )
+}
+
+/**
+ * Better Auth's own limiter (per IP and path, on everything under /api/auth),
+ * counting in the same store as the rest instead of in each instance's memory.
+ */
+export const authRateLimitStorage = {
+  async consume(key: string, rule: { window: number; max: number }) {
+    const allowed = await checkRateLimit(`auth:${key}`, rule.max, rule.window * 1000)
+    return { allowed, retryAfter: allowed ? null : rule.window }
+  },
 }
 
 /**

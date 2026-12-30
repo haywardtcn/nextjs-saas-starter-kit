@@ -21,8 +21,7 @@ const usageSchema = z.object({
  * meter events (roughly a 24h window).
  *
  * No-ops with a warning when Stripe isn't configured or the user has no
- * Stripe customer yet, so instrumented code stays safe in keyless installs
- * and demo mode.
+ * Stripe customer yet, so instrumented code stays safe in keyless installs.
  */
 export async function recordUsage(
   userId: string,

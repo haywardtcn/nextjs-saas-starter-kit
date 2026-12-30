@@ -241,7 +241,7 @@ const KIT_GUIDES: {
   },
   {
     group: "Going to production",
-    groupDescription: "Deploy to Vercel or your own server, run the migrations safely, and open a public demo.",
+    groupDescription: "Deploy to Vercel or your own server, and run the migrations safely.",
     guides: [
       {
         slug: "deployment",
@@ -259,9 +259,14 @@ const KIT_GUIDES: {
         description: "Docker, a VPS or any Node host instead of Vercel.",
       },
       {
-        slug: "public-demo",
-        title: "A public demo",
-        description: "A second instance anybody can try without an account.",
+        slug: "security",
+        title: "Security",
+        description: "The browser policy, the rules for admins, the activity log, and what is encrypted.",
+      },
+      {
+        slug: "backups",
+        title: "Backups",
+        description: "Copy the database, and prove that the copy restores.",
       },
     ],
   },

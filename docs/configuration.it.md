@@ -4,7 +4,7 @@ description: "Ogni variabile d'ambiente spiegata: database, OAuth, Stripe, email
 group: Configurazione
 group_description: Ogni variabile d'ambiente spiegata, il tuo marchio e i tuoi colori, e un banner dei cookie se ti serve.
 translated_from: configuration.md
-source_checksum: cfd283b390a7
+source_checksum: 9048022f49b7
 ---
 
 # Configurazione
@@ -40,6 +40,7 @@ Dove crearle, e l'URL di callback che ogni provider chiede: [Provider OAuth](./o
 |---|---|
 | `RESEND_API_KEY` | Abilita tutta la posta in uscita: benvenuto, abbonamento, **accesso con magic link** e **reset della password**. Senza, quei due flussi di accesso si nascondono nell'interfaccia. |
 | `EMAIL_FROM` | Identità del mittente, per esempio `"LaTuaApp <ciao@iltuodominio.com>"`. Il dominio deve essere verificato su Resend. |
+| `ALERT_EMAIL` | Dove l'app scrive a te quando serve una persona: un pagamento che non ha dato accesso, una contestazione. Se non impostata si usa `NEXT_PUBLIC_CONTACT_EMAIL`; senza nessuna delle due, gli avvisi sono solo nei log. |
 
 Come si prepara: apri un account su [resend.com](https://resend.com), verifica il dominio, crea una chiave API. Il record DMARC da aggiungere, e cosa fare quando un'email non arriva, sono in [Email](./email.md). Un altro provider (SMTP, Postmark, SES): vedi [Il tuo provider email](./email-providers.md).
 
@@ -69,6 +70,7 @@ Due interruttori facoltativi, spenti finché non valgono `"true"`:
 |---|---|
 | `UPSTASH_REDIS_REST_URL` | Facoltativa. Se non impostata, i limiti vivono nella memoria di ogni istanza: su serverless una richiesta che atterra altrove riparte da zero. |
 | `UPSTASH_REDIS_REST_TOKEN` | Facoltativa. Impostandole entrambe gli stessi contatori si spostano su Upstash Redis, condivisi da ogni istanza e regione. |
+| `TRUSTED_PROXY_COUNT` | Quanti proxy stanno davanti all'app. Vuota vale 1, giusto per Vercel. Vedi [Limitazione delle richieste](./rate-limiting.md#dietro-un-proxy). |
 
 Cosa protegge ogni limite, e quale guadagna di più da un archivio condiviso: [Limitazione delle richieste](./rate-limiting.md).
 
@@ -76,9 +78,6 @@ Cosa protegge ogni limite, e quale guadagna di più da un archivio condiviso: [L
 
 | Variabile | Note |
 |---|---|
-| `DEMO_MODE` | `"true"` trasforma il deploy in una demo pubblica: account condivisi a un clic, OAuth reale disattivato, moduli di accesso via email nascosti. Usa un database isolato. Vedi [Una demo pubblica](./public-demo.md). |
-| `NEXT_PUBLIC_DEMO_URL` | Su un deploy di marketing, fa puntare i link di accesso alla tua istanza dimostrativa, che diventano *Demo* invece di *Sign in*. |
-| `CRON_SECRET` | Solo per i deploy dimostrativi. `vercel.json` programma un ripopolamento giornaliero alle 04:00 UTC così i dati condivisi della demo non vanno alla deriva; Vercel manda questo valore come bearer token e la route si rifiuta di girare quando non è impostato, quindi lasciarlo vuoto disattiva semplicemente il ripristino. La route cancella ogni utente, e `DEMO_MODE="true"` è la guardia che la tiene lontana da un database vero. |
 | `KIT_SITE` | Lascialo vuoto. È riservato al deploy che vende il kit stesso: `"true"` cambia il copy della landing, i prezzi (livelli open source scritti a mano più una waitlist Pro al posto delle tue righe `Plan`), le FAQ, i link di licenza nel footer e l'invito nella dashboard, così parlano del repository invece che del tuo prodotto. Vedi sotto. |
 | `WAITLIST_ENABLED` | `"true"` accende i form che raccolgono indirizzi email da soli: l'iscrizione di una riga nel footer di ogni pagina pubblica (che richiede anche un provider email) e, con `KIT_SITE`, la lista d'attesa del Pro. Spenta di default, così nessun deploy può raccogliere indirizzi prima che la sua informativa vera sia pubblicata: quella inclusa è un segnaposto. Un'iscrizione che metti tu in un articolo del blog non ne dipende. |
 | `NEXT_PUBLIC_DISABLE_ANALYTICS` | `"true"` non monta Vercel Analytics. Lasciata vuota resta acceso, che è il valore utile su Vercel e quello sbagliato ovunque tu preferisca non spedire nessuna analitica. |
@@ -95,8 +94,6 @@ Cosa protegge ogni limite, e quale guadagna di più da un archivio condiviso: [L
 **Accenderlo nella tua app ti dà il nostro sito, non un suo modello.** Il nostro titolo, i nostri livelli open source e la waitlist Pro al posto delle tue righe `Plan`, le FAQ sulla licenza, i link MIT nel footer, e il nostro nome e indirizzo di contatto ovunque tu non abbia impostato le variabili del marchio. Spento è lo stato che vuoi, e spento è il valore predefinito.
 
 **Il meccanismo che ci sta sotto invece vale la pena averlo, ed è la parte che è tua.** Le sezioni che si leggono diversamente fra due distribuzioni portano entrambe le varianti sotto `$kit` e `$product` nei file dei messaggi, e il build butta via quella che non può rendere, così nessuna delle due si porta dietro il testo dell'altra. Rinomina l'interruttore, metti le tue parole sotto i marcatori, e hai un sito di marketing e un'app su due domini da un repository solo, che divergono solo dove devono. I dettagli sono in [Lingue](./i18n.md).
-
-**Se quello che vuoi è una seconda distribuzione per mostrare il prodotto, quella è `DEMO_MODE`, non questa**: account condivisi a un clic, OAuth reale spento, un ripopolamento giornaliero, e la tua app intatta sul suo dominio.
 
 ### Consenso ai cookie
 

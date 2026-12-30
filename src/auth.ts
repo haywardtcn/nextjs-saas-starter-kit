@@ -11,33 +11,23 @@ import { hashPassword, verifyPassword } from "@/lib/password"
 import { generateBackupCodes } from "@/lib/backup-codes"
 import { refusesAutomaticLink } from "@/lib/account-linking"
 import { refusesEmailOnlySession } from "@/lib/email-only-sign-in"
-import { checkRateLimit } from "@/lib/rate-limit"
-import { blockedOnDemo } from "@/lib/demo-api-paths"
+import { allowAuthAttempt, authLimitForPath } from "@/lib/auth-limits"
+import { authRateLimitStorage } from "@/lib/rate-limit"
+import { dropUnprovenAccess } from "@/lib/unproven-access"
 import { cleanDisplayName } from "@/lib/display-name"
 import { siteConfig } from "@/config/site"
 import { emailEnabled } from "@/lib/email-transport"
 import { enabledOAuthProviders, oauthCredentials } from "@/lib/oauth-providers"
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Fixture sign-ins: dev and demo.
+// Dev sign-in.
 //
-// Both open a session WITHOUT verifying any credential. Auth.js allowed that
-// from a Credentials provider's `authorize`; Better Auth has no provider that
-// bends the same way, so each becomes a small plugin with an endpoint of its
-// own. The endpoint does what `authorize` used to do, then creates the session
-// itself instead of returning a user and letting the library do it.
+// It opens a session WITHOUT verifying any credential, so it is a small plugin
+// with an endpoint of its own that creates the session itself.
 //
-// They are separate rather than sharing a factory on purpose: deleting one is
-// deleting one block.
-//
-// NEITHER ASKS FOR A SECOND FACTOR, and that is a decision rather than an
-// oversight. Both open a session without verifying anything, so a 2FA check
-// bolted on here would be guarding a door that has no lock: whoever can reach
-// the endpoint has already passed. What keeps them safe is what always kept
-// them safe — dev is refused outside development, demo only exists when
-// DEMO_MODE is on — and on top of that the demo account is not allowed to turn
-// 2FA on at all (src/app/actions/two-factor.ts), because the nightly reset
-// would strand the next visitor with a factor nobody holds.
+// IT DOES NOT ASK FOR A SECOND FACTOR, and that is a decision rather than an
+// oversight: a 2FA check bolted on here would be guarding a door that has no
+// lock. What keeps it safe is that it is refused outside development.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -77,49 +67,13 @@ const devLogin = () =>
     },
   }) satisfies BetterAuthPlugin
 
-/**
- * Demo sign-in: one click into a shared fixture account, for a public demo
- * deployment (isolated database, fake seeded data). Only active when
- * DEMO_MODE="true"; never enable it on a deployment with real users.
- *
- * Note for the 2.0: sessions now live in the database, so every demo visitor
- * leaves a row in Session. The nightly reset must clear those too.
- */
-const demoLogin = () =>
-  ({
-    id: "demo-login",
-    endpoints: {
-      demoSignIn: createAuthEndpoint(
-        "/demo-login/sign-in",
-        { method: "POST", body: z.object({ role: z.string().optional() }) },
-        async (ctx) => {
-          if (process.env.DEMO_MODE !== "true") {
-            throw new APIError("NOT_FOUND")
-          }
-          const asAdmin = ctx.body.role === "admin"
-          const email = asAdmin ? "demo-admin@example.com" : "demo-user@example.com"
-
-          const user = await prisma.user.upsert({
-            where: { email },
-            // Re-assert the role on every sign-in: a previous visitor may have
-            // promoted the shared user account from the admin panel. Reset the
-            // checklist dismissal too, so every demo visitor sees "Get started".
-            update: { role: asAdmin ? "ADMIN" : "USER", onboardingDismissedAt: null },
-            create: {
-              email,
-              name: asAdmin ? "Demo Admin" : "Demo User",
-              emailVerified: true,
-              role: asAdmin ? "ADMIN" : "USER",
-            },
-          })
-
-          const session = await ctx.context.internalAdapter.createSession(user.id)
-          await setSessionCookie(ctx, { session, user })
-          return ctx.json({ ok: true })
-        }
-      ),
-    },
-  }) satisfies BetterAuthPlugin
+async function welcome(user: { email: string; name?: string | null }) {
+  if (!emailEnabled()) return
+  const { sendWelcomeEmail } = await import("@/lib/email")
+  // Awaited for the same reason as the webhook emails: nothing guarantees a
+  // promise left running after the response finishes.
+  await sendWelcomeEmail(user.email, user.name ?? "").catch(console.error)
+}
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
@@ -134,6 +88,22 @@ export const auth = betterAuth({
   // already ships this variable, so no new one appears in .env.example.
   baseURL: process.env.NEXT_PUBLIC_APP_URL,
 
+  // The library's limits per IP and path stay as they are, in production only.
+  // What changes is where they count: with Upstash configured, once for all
+  // instances.
+  rateLimit: { customStorage: authRateLimitStorage },
+
+  hooks: {
+    // The per-address limits, for requests that never meet the server actions.
+    // The actions call the library without a request, and have counted already.
+    before: createAuthMiddleware(async (ctx) => {
+      const limit = authLimitForPath(ctx.path)
+      if (!limit || !ctx.request) return
+      if (!(await allowAuthAttempt(limit, String(ctx.body?.email ?? "")))) {
+        throw new APIError("TOO_MANY_REQUESTS", { message: "Too many attempts. Try again in a few minutes." })
+      }
+    }),
+  },
 
   user: {
     /**
@@ -259,6 +229,9 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
+    // No session until the address is verified. Only when email is configured:
+    // without it no link could ever arrive and nobody could sign in.
+    requireEmailVerification: emailEnabled(),
     minPasswordLength: 8,
     // bcrypt only considers the first 72 bytes; reject longer input instead of
     // silently truncating it.
@@ -294,19 +267,31 @@ export const auth = betterAuth({
     // With two-factor authentication on the account, that convenience becomes a
     // way around it. See `validateUserInfo` below.
     accountLinking: { enabled: true },
+    // The access and refresh tokens Google and GitHub hand out, encrypted with
+    // AUTH_SECRET: a leaked backup must not open anybody's account over there.
+    // Rows written before this stay readable, and are encrypted at the next
+    // sign-in with that provider.
+    encryptOAuthTokens: true,
   },
 
 
   emailVerification: {
-    // The 1.x sign-up flow sent a magic link and let the click double as
-    // verification. Here the library sends its own verification email, which
-    // is the same idea without the trick. Only when email is configured: with
-    // no key there is nothing to send and sign-up still completes.
+    // Only when email is configured: with no key there is nothing to send and
+    // sign-up still completes.
     sendOnSignUp: emailEnabled(),
+    // The right password on an unverified account gets a fresh link instead of
+    // a dead end: the first one lasts an hour.
+    sendOnSignIn: emailEnabled(),
     autoSignInAfterVerification: true,
+    // Also the second hop of a change of address (`user.changeEmail`).
     sendVerificationEmail: async ({ user, url }) => {
-      const { sendMagicLinkEmail } = await import("@/lib/email")
-      await sendMagicLinkEmail(user.email, url)
+      const { sendVerificationEmail } = await import("@/lib/email")
+      await sendVerificationEmail(user.email, url)
+    },
+    // Runs on the first verification only, never on a change of address.
+    beforeEmailVerification: async (user, request) => {
+      await dropUnprovenAccess(user.id, request)
+      await welcome(user)
     },
   },
 
@@ -317,19 +302,6 @@ export const auth = betterAuth({
   // render — including the refusal above, and every other OAuth failure that
   // until now ended on a stranger's page.
   onAPIError: { errorURL: "/login" },
-
-  // On a public demo, the endpoints its server actions refuse are refused over
-  // HTTP too. Which ones and why: src/lib/demo-api-paths.ts. Calls from the
-  // kit's own server code carry no incoming request and pass, so the sessions
-  // card keeps working with its masked addresses.
-  hooks: {
-    before: createAuthMiddleware(async (ctx) => {
-      if (process.env.DEMO_MODE !== "true" || !ctx.request) return
-      if (blockedOnDemo(ctx.path)) {
-        throw new APIError("FORBIDDEN", { message: "Not available on the demo." })
-      }
-    }),
-  },
 
   databaseHooks: {
     user: {
@@ -353,13 +325,11 @@ export const auth = betterAuth({
           const name = cleaned || (user.email ?? "").split("@")[0]
           if (name !== user.name) return { data: { ...user, name } }
         },
+        // Google, GitHub and the magic link arrive verified. A sign-up with a
+        // password is welcomed once the address is confirmed, not before:
+        // until then it may belong to somebody who never heard of this site.
         after: async (user) => {
-          if (user.email && emailEnabled()) {
-            const { sendWelcomeEmail } = await import("@/lib/email")
-            // Awaited for the same reason as the webhook emails: nothing
-            // guarantees a promise left running after the response finishes.
-            await sendWelcomeEmail(user.email, user.name ?? "").catch(console.error)
-          }
+          if (user.emailVerified) await welcome(user)
         },
       },
     },
@@ -403,15 +373,13 @@ export const auth = betterAuth({
             storeToken: "hashed",
             sendMagicLink: async ({ email, url }, ctx) => {
               // A request sent straight to /api/auth/sign-in/magic-link never
-              // meets the server action, so its two checks are repeated here
-              // for that case: the per-address limit, and no link for a 2FA
-              // account (the session would be refused anyway, see
-              // databaseHooks.session). Both stay silent, so the endpoint
+              // meets the server action, so its check is repeated here: no
+              // link for a 2FA account (the session would be refused anyway,
+              // see databaseHooks.session). It stays silent, so the endpoint
               // answers like the form and cannot be used to learn who has 2FA.
-              // From the action (no incoming request here) both already ran.
+              // From the action (no incoming request here) it already ran.
               if (ctx?.request) {
                 const address = email.trim().toLowerCase()
-                if (!(await checkRateLimit(`magic:${address}`, 3))) return
                 const user = await prisma.user.findUnique({
                   where: { email: address },
                   select: { twoFactorEnabled: true },
@@ -449,7 +417,6 @@ export const auth = betterAuth({
       },
     }),
     ...(process.env.NODE_ENV === "development" ? [devLogin()] : []),
-    ...(process.env.DEMO_MODE === "true" ? [demoLogin()] : []),
     // MUST stay last. Server actions cannot set cookies the way a route
     // handler does, so without this a sign-in from an action succeeds, returns
     // a session, and sets nothing: the user lands on the dashboard signed out.

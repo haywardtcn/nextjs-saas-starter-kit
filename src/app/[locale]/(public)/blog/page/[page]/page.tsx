@@ -14,13 +14,6 @@ import { pageMetadata } from "@/lib/metadata"
  * an empty page, because an address that renders nothing still looks valid to
  * a crawler.
  */
-export function generateStaticParams() {
-  const { totalPages } = paginate(getAllPosts(), 1)
-  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => ({
-    page: String(i + 2),
-  }))
-}
-
 export async function generateMetadata({
   params,
 }: {

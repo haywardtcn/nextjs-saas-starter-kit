@@ -31,7 +31,3 @@ Set `RESEND_AUDIENCE_ID` to enable the sync. Without it, the database list still
 ## Admin
 
 The admin panel shows the confirmed count among the cards of its overview (`/admin`), and the whole list on its own page (`/admin/waitlist`): confirmed and pending counts, every signup ten to a page, and an **Export CSV** button backed by `/api/admin/newsletter-export` (admin-only).
-
-## Demo mode
-
-When `DEMO_MODE="true"` the form stays visible but the API writes nothing and sends no email, the same pattern as checkout.

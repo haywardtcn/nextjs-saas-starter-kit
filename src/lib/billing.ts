@@ -12,7 +12,10 @@ export type SubscriptionWithPlan = Subscription & { plan: Plan }
 export type Entitlement =
   | { kind: "lifetime"; purchase: PurchaseWithPlan; subscription: SubscriptionWithPlan | null }
   | { kind: "subscription"; subscription: SubscriptionWithPlan }
-  | { kind: "free" }
+  // `unpaid` is a subscription Stripe still holds but nobody is paying for. It
+  // grants nothing; it is here so the billing page can say why, and send the
+  // user to the portal instead of to a checkout that would be refused.
+  | { kind: "free"; unpaid: SubscriptionWithPlan | null }
 
 export async function getEntitlement(userId: string): Promise<Entitlement> {
   const [purchase, subscription] = await Promise.all([
@@ -27,18 +30,16 @@ export async function getEntitlement(userId: string): Promise<Entitlement> {
     }),
   ])
 
-  // A subscription only counts while Stripe still manages it (same statuses
-  // that block a new checkout): a CANCELED or INCOMPLETE row is history, not
-  // an entitlement — those users are free and can check out again.
-  const liveSubscription =
-    subscription &&
-    (CHECKOUT_BLOCKING_STATUSES as readonly string[]).includes(subscription.status)
-      ? subscription
-      : null
+  // Two questions, two lists. "Does this user have what they pay for" is
+  // ACCESS_STATUSES; "does Stripe still hold a subscription" is
+  // CHECKOUT_BLOCKING_STATUSES. One list used to answer both, and an UNPAID
+  // customer, whose every retry had failed, kept the paid features.
+  const managed = subscription && isOneOf(CHECKOUT_BLOCKING_STATUSES, subscription.status) ? subscription : null
+  const paidFor = managed && isOneOf(ACCESS_STATUSES, managed.status) ? managed : null
 
-  if (purchase) return { kind: "lifetime", purchase, subscription: liveSubscription }
-  if (liveSubscription) return { kind: "subscription", subscription: liveSubscription }
-  return { kind: "free" }
+  if (purchase) return { kind: "lifetime", purchase, subscription: managed }
+  if (paidFor) return { kind: "subscription", subscription: paidFor }
+  return { kind: "free", unpaid: managed }
 }
 
 /** The name of the plan the user is on, for the account menu; null on the free tier. */
@@ -53,6 +54,42 @@ export async function currentPlanName(userId: string): Promise<string | null> {
 // the billing portal can manage" — in-app checkout must not create a second one.
 // INCOMPLETE (initial payment never went through) and CANCELED are not blocking.
 export const CHECKOUT_BLOCKING_STATUSES = ["ACTIVE", "TRIALING", "PAST_DUE", "UNPAID"] as const
+
+// Subscription statuses that give access to what the plan sells. PAST_DUE is in:
+// a payment just failed and Stripe is still retrying the card, which is a grace
+// period and not a cancellation (its length is yours to set in Stripe, under
+// Billing -> Revenue recovery). UNPAID is out: the retries are over.
+export const ACCESS_STATUSES = ["ACTIVE", "TRIALING", "PAST_DUE"] as const
+
+const isOneOf = (list: readonly string[], status: string) => list.includes(status)
+
+/**
+ * What to do with the row of a user when a completed checkout names a
+ * subscription. A user has one row, and Stripe delivers events more than once
+ * and in any order, so an old checkout can arrive after a newer one.
+ *
+ * - `store`: nothing there, the same subscription, or one that has ended.
+ * - `ignore`: the row holds a live subscription and the event an ended one.
+ * - `duplicate`: both are live, so the customer pays twice. Stored, because the
+ *   newest is the one they just chose, and somebody has to cancel the other.
+ */
+export function checkoutOutcome(
+  existing: { stripeSubscriptionId: string; status: string } | null,
+  incoming: { id: string; status: string }
+): "store" | "ignore" | "duplicate" {
+  if (!existing || existing.stripeSubscriptionId === incoming.id) return "store"
+  if (!isOneOf(CHECKOUT_BLOCKING_STATUSES, existing.status)) return "store"
+  return isOneOf(CHECKOUT_BLOCKING_STATUSES, incoming.status) ? "duplicate" : "ignore"
+}
+
+// The bank has taken the money back, for now or for good. The `warning_`
+// statuses are inquiries, where nothing has been withdrawn yet.
+const DISPUTE_TAKES_MONEY = ["needs_response", "under_review", "lost", "appeal_needs_response", "appeal_under_review"]
+
+/** Whether a dispute in this status suspends the purchase it is about. */
+export function disputeSuspendsAccess(status: string): boolean {
+  return isOneOf(DISPUTE_TAKES_MONEY, status)
+}
 
 // How many days of free trial a checkout for this plan should carry, or null
 // for none. One trial per customer: a Subscription row outlives cancellation

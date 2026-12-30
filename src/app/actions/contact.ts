@@ -27,7 +27,6 @@ async function schema() {
 export type ContactState = { status: "idle" | "sent" | "error"; error?: string }
 
 export async function sendContactRequest(_prev: ContactState, formData: FormData): Promise<ContactState> {
-  if (process.env.DEMO_MODE === "true") return { status: "sent" }
   const t = await getTranslations("errors")
 
   const parsed = (await schema()).safeParse({

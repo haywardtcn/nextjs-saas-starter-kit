@@ -18,10 +18,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const user = await requireUser()
   const plan = await currentPlanName(user.id)
   const tNav = await getTranslations("dashboard.nav")
-  // The kit's manual, for whoever is building: while developing, and in the
-  // demo, where the visitor is a developer weighing the kit. Never in your
-  // production app, whose users would find setup instructions instead of help.
-  const showDevDocs = process.env.NODE_ENV === "development" || process.env.DEMO_MODE === "true"
+  // The kit's manual, for whoever is building: only while developing. Never in
+  // your production app, whose users would find setup instructions instead of
+  // help.
+  const showDevDocs = process.env.NODE_ENV === "development"
 
   return (
     // Only the strings this area's client components read (src/i18n/scopes.ts).

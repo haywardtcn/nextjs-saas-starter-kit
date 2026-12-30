@@ -11,7 +11,7 @@ Any account with a password can turn on a second factor from Dashboard → Setti
 | Email + password | **Asked.** The password alone opens no session |
 | Magic link | **Not sent at all** to accounts that have 2FA on |
 | Google / GitHub | **Not asked**: the provider already does that better |
-| Dev / demo sign-in | Not asked, and the demo account cannot enable 2FA |
+| Dev sign-in | Not asked |
 
 Three of those rows are decisions rather than defaults, and each is worth a sentence.
 
@@ -21,7 +21,7 @@ Three of those rows are decisions rather than defaults, and each is worth a sent
 
 **Whoever signs in with Google or GitHub is not asked for a second factor**, because a second factor on the provider's side is the provider's job and it does it better. But the automatic half of account linking is refused for these accounts: see [Account linking](./account-linking.md).
 
-**Dev and demo sign-ins** open a session without verifying anything, so a check there would be guarding a door with no lock. What keeps them safe is what always did: dev is refused outside development, demo only exists when `DEMO_MODE` is on. On top of that the demo account cannot turn 2FA on at all, because the nightly reset would strand the next visitor with a factor nobody holds.
+**Dev sign-in** opens a session without verifying anything, so a check there would be guarding a door with no lock. What keeps it safe is what always did: it is refused outside development.
 
 ## Backup codes
 

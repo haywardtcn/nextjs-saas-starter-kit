@@ -1,14 +1,8 @@
-import { describe, expect, it, vi, beforeEach, afterEach } from "vitest"
+import { describe, expect, it, vi, beforeEach } from "vitest"
 import { APIError } from "better-auth/api"
 
 /**
  * The refusals around two-factor setup (2.2).
- *
- * The demo one is the reason this file exists. Demo deployments sign every
- * visitor into the same seeded account and a cron resets it overnight; a second
- * factor bound to that account would survive just long enough to lock the next
- * visitor out of the showcase, and the person it happens to is the one who
- * cared enough to try the newest feature.
  */
 
 const enableTwoFactor = vi.fn()
@@ -42,8 +36,6 @@ const form = (fields: Record<string, string>) => {
   return data
 }
 
-const demoMode = process.env.DEMO_MODE
-
 beforeEach(() => {
   vi.resetAllMocks()
   getCurrentUser.mockResolvedValue({ id: "u1", role: "USER" })
@@ -53,11 +45,6 @@ beforeEach(() => {
     backupCodes: ["aaaa-bbbb", "cccc-dddd"],
   })
   generateBackupCodes.mockResolvedValue({ backupCodes: ["eeee-ffff"] })
-})
-
-afterEach(() => {
-  if (demoMode === undefined) delete process.env.DEMO_MODE
-  else process.env.DEMO_MODE = demoMode
 })
 
 describe("startTwoFactorSetup", () => {
@@ -75,12 +62,6 @@ describe("startTwoFactorSetup", () => {
     )
   })
 
-  it("refuses on a demo deployment without touching the library", async () => {
-    process.env.DEMO_MODE = "true"
-    expect(await startTwoFactorSetup({}, form({ password: "pw" }))).toEqual({ error: "demo" })
-    expect(enableTwoFactor).not.toHaveBeenCalled()
-  })
-
   it("does not call out with an empty password", async () => {
     expect(await startTwoFactorSetup({}, form({ password: "" }))).toEqual({ error: "password" })
     expect(enableTwoFactor).not.toHaveBeenCalled()
@@ -96,11 +77,5 @@ describe("regenerateBackupCodes", () => {
   it("hands back the new set", async () => {
     const state = await regenerateBackupCodes({}, form({ password: "pw" }))
     expect(state.backupCodes).toEqual(["eeee-ffff"])
-  })
-
-  it("is refused on a demo deployment too", async () => {
-    process.env.DEMO_MODE = "true"
-    expect(await regenerateBackupCodes({}, form({ password: "pw" }))).toEqual({ error: "demo" })
-    expect(generateBackupCodes).not.toHaveBeenCalled()
   })
 })

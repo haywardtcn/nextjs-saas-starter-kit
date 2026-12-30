@@ -54,7 +54,6 @@ export function Pricing({
   // collects email addresses, and those need one. Off is the default, so a
   // deploy that forgets the variable ships a disabled form rather than a live
   // one. Set WAITLIST_ENABLED="true" once /privacy is the real policy.
-  const isDemo = process.env.DEMO_MODE === "true"
   const waitlistOn = process.env.WAITLIST_ENABLED === "true"
   return (
     <section id="pricing" className="bg-muted/30 py-24">
@@ -171,7 +170,7 @@ export function Pricing({
               <CardFooter className="flex-col gap-3 px-8 pb-8">
                 <WaitlistForm
                   source="pricing-card"
-                  disabled={isDemo || !waitlistOn}
+                  disabled={!waitlistOn}
                   cta={t("waitlistCta")}
                   // No cadence on purpose: a weekly promise starts a clock on
                   // the first confirmed subscriber, and there is not a week's
@@ -179,11 +178,7 @@ export function Pricing({
                   // what we will actually do. Same wording on the confirm page
                   // and in the welcome email: change all three together.
                   note={t("waitlistNote")}
-                  disabledNote={
-                    isDemo
-                      ? t("formsDisabled")
-                      : "The waitlist opens shortly - check back soon."
-                  }
+                  disabledNote="The waitlist opens shortly - check back soon."
                 />
               </CardFooter>
             </Card>

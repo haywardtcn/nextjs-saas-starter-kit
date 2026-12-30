@@ -3,18 +3,16 @@
     "verifyRequest": {
       "title": "Check your email",
       "body": "We sent you a sign-in link. It's valid for 15 minutes and can be used once.",
+      "bodySignup": "We sent you a link to confirm your address. It's valid for one hour. Open it in this same browser: opened anywhere else, you will be asked to choose your password again.",
       "spam": "Nothing in your inbox? Check the spam folder, or <retry>try again</retry>."
     },
     "forgotPassword": {
       "title": "Reset your password",
       "subtitle": "Enter your email and we'll send you a reset link",
-      "demoNotice": "This live demo has no email service attached, so password reset is disabled here.",
       "$kit": {
-        "demoNoticeExtra": "In your own deployment, wire an email provider (the kit ships with <resend>Resend</resend>) and this flow goes live.",
         "noEmailService": "Password reset needs an email service. Set <code>RESEND_API_KEY</code> to enable it (the kit ships with Resend, see <code>docs/configuration.md</code>)."
       },
       "$product": {
-        "demoNoticeExtra": "Everything else works as it would in production.",
         "noEmailService": "Password reset needs an email service. Set <code>RESEND_API_KEY</code> to enable it (see <code>docs/configuration.md</code>)."
       },
       "sent": "If an account exists for that email, a reset link is on its way. It's valid for 30 minutes.",
@@ -34,13 +32,10 @@
       "title": "Create your account",
       "subtitleVerified": "We'll email you a link to verify your address and sign you in",
       "subtitlePassword": "Sign up with your email and a password",
-      "demoNotice": "This live demo has no email service attached, so sign-up is disabled here.",
       "$kit": {
-        "demoNoticeExtra": "In your own deployment, wire an email provider (the kit ships with <resend>Resend</resend>) and this flow goes live.",
         "noEmailService": "No email service is configured, so accounts are created without email verification. Set <code>RESEND_API_KEY</code> to enable it (the kit ships with Resend, see <code>docs/configuration.md</code>)."
       },
       "$product": {
-        "demoNoticeExtra": "Everything else works as it would in production.",
         "noEmailService": "No email service is configured, so accounts are created without email verification. Set <code>RESEND_API_KEY</code> to enable it (see <code>docs/configuration.md</code>)."
       },
       "namePlaceholder": "Name (optional)",
@@ -59,11 +54,8 @@
     "login": {
       "title": "Welcome back",
       "subtitle": "Sign in to your account to continue",
-      "subtitleDemo": "This is a live demo - jump straight in",
       "google": "Continue with Google",
       "github": "Continue with GitHub",
-      "demoOauth": "OAuth sign-in is enabled in your own deployment - this demo uses shared accounts.",
-      "demoEmailFlows": "Curious about the email flows? <signup>Preview sign-up</signup> and <reset>password reset</reset>.",
       "dividerEmail": "or continue with email",
       "passwordUpdated": "Password updated. Sign in with your new password.",
       "emailPlaceholder": "you@example.com",
@@ -73,14 +65,10 @@
       "magicLinkTwoFactorNote": "Accounts with two-factor authentication sign in with their password and a code, not with a link.",
       "forgot": "Forgot password?",
       "noAccount": "No account? Sign up",
-      "dividerDemo": "try the demo",
-      "exploreUser": "Explore as User",
-      "exploreAdmin": "Explore as Admin",
-      "demoAccounts": "One click, no email - shared accounts with fake data, reset periodically.",
-      "demoPrivacy": "The accounts are shared and reset every night, and other visitors see only part of your IP address. <privacy>Privacy policy</privacy>",
       "errors": {
         "credentials": "Invalid email or password.",
         "email": "Enter a valid email address.",
+        "unverified": "Confirm your email address first. We just sent you a new link: open it in this browser.",
         "rate": "Too many attempts. Try again in a few minutes.",
         "Verification": "That sign-in link is invalid or has expired. Request a new one.",
         "generic": "Something went wrong. Try again.",
@@ -206,12 +194,10 @@
         "copied": "Copied",
         "download": "Download",
         "needsPassword": "Set a password first. A second factor is added to a password, so an account that only signs in with Google or GitHub has nothing to add it to.",
-        "demo": "Two-factor authentication is off on the demo. The accounts here are shared and reset every night, so a second factor would lock the next visitor out.",
         "errors": {
           "password": "That password is wrong.",
           "code": "That code is wrong or has expired. Codes change every 30 seconds.",
           "rate": "Too many attempts. Try again in a few minutes.",
-          "demo": "Not available on the demo.",
           "generic": "Something went wrong. Try again."
         },
         "apps": "Any authenticator app works: Google Authenticator, 1Password, Bitwarden, Authy.",
@@ -232,10 +218,7 @@
         "revoke": "End session",
         "revokeOthers": "End all other sessions ({count})",
         "showMore": "Show {count, plural, one {# more session} other {# more sessions}}",
-        "caveat": "A session you end here can survive on the other device for up to a minute, because the session is cached in a cookie for that long. Changing your password ends every other session at once, with no such delay.",
-        "demoNow": "{count, plural, one {# person is exploring this demo right now} other {# people are exploring this demo right now}}",
-        "demoBlurb": "Everyone in the demo shares these accounts, so other visitors' sessions show up here too. You see your own address in full; theirs only in part, as they see yours.",
-        "demoRevoke": "Ending sessions is off on the demo: the accounts are shared, so it would sign someone else out."
+        "caveat": "A session you end here can survive on the other device for up to a minute, because the session is cached in a cookie for that long. Changing your password ends every other session at once, with no such delay."
       },
       "accountTitle": "Account",
       "accountDescription": "Account information and metadata.",
@@ -243,11 +226,12 @@
       "messages": {
         "unlinked": "Account disconnected.",
         "password": "Password updated.",
+        "set-password": "Your address is confirmed. The link was opened in a different browser from the one used to sign up, so the password chosen there was not kept. Set yours below.",
         "last-method": "You can't disconnect your only sign-in method. Set a password first.",
         "unlink": "That account could not be disconnected.",
         "policy": "Passwords must be 8 to 72 characters.",
+        "admin-2fa": "The admin panel needs two-factor authentication on your account. Turn it on below, then open the panel again.",
         "current": "The current password you entered is wrong.",
-        "demo": "Account deletion is disabled on the demo.",
         "confirm": "The address did not match, so nothing was deleted.",
         "subscription": "Your subscription could not be cancelled, so nothing was deleted. Cancel it in the billing portal and try again.",
         "last-admin": "You are the only administrator. Promote someone else before deleting this account.",
@@ -262,8 +246,7 @@
         "email-invalid": "That does not look like an email address.",
         "email-same": "That is already your address.",
         "email-change": "The address could not be changed. Try again in a moment.",
-        "rate": "Too many attempts. Try again in a few minutes.",
-        "sessions-demo": "Ending sessions is off on the demo: the accounts are shared, so it would sign someone else out."
+        "rate": "Too many attempts. Try again in a few minutes."
       },
       "deleteAccount": {
         "heading": "Delete this account",
@@ -283,13 +266,13 @@
     "billing": {
       "title": "Billing",
       "subtitle": "Manage your plan and payment history.",
-      "checkoutDisabledDemo": "Checkout is disabled in the public demo.",
       "checkoutDisabledStripe": "Connect Stripe to enable checkout: set STRIPE_SECRET_KEY and the price IDs, then reseed.",
       "currentPlan": "Current Plan",
       "purchasedOn": "Purchased on {date}",
       "renewsOn": "Renews on {date}",
       "trialEndsOn": "Free trial ends on {date}",
       "onFreePlan": "You are on the free plan",
+      "unpaidHint": "The last payment did not go through, so your plan is paused. Open the billing portal to pay the open invoice.",
       "free": "Free",
       "lifetimeAccess": "Lifetime access",
       "cancelsAtPeriodEnd": "Cancels at end of billing period",
@@ -398,6 +381,7 @@
       "overview": "Overview",
       "users": "Users",
       "waitlist": "Waitlist",
+      "log": "Activity log",
       "adminPanel": "Admin Panel",
       "devDocs": "Developer docs",
       "newTab": "(opens in a new tab)",
@@ -455,7 +439,17 @@
     "promoteDescription": "{email} will see every account and the waitlist, and will be able to make other admins. This panel has no button to take the role back.",
     "cancel": "Cancel",
     "rolePromoted": "User promoted to admin. Their session picks it up within a minute.",
-    "roleFailed": "Failed to update role"
+    "roleFailed": "Failed to update role",
+    "logTitle": "Activity log",
+    "logSubtitle": "What admins did, newest first. Nothing here can be edited.",
+    "logCount": "{count, plural, =0 {Nothing yet} one {# action} other {# actions}}",
+    "logBy": "By {actor}",
+    "logByFrom": "By {actor}, from {ip}",
+    "logPagination": "Activity log pages",
+    "logActions": {
+      "role-changed": "Changed the role of {target} to {detail}",
+      "newsletter-exported": "Exported the waitlist ({detail} addresses)"
+    }
   },
   "billing": {
     "checkout": {
@@ -480,10 +474,13 @@
     "trialStarted": "Your {plan} free trial has started",
     "purchaseConfirmed": "Your {plan} purchase is confirmed",
     "magicLink": "Sign in to {site}",
+    "verifyEmail": "Confirm your email address for {site}",
     "passwordReset": "Reset your {site} password",
     "changeEmail": "Confirm the change of address on {site}",
     "subscriptionCancelled": "Your {site} subscription has been cancelled",
     "contact": "Contact form: {from}",
+    "ownerAlert": "Action needed on {site}: {summary}",
+    "ownerAlertBody": "This was sent by {site}, because it needs a person to look at it.",
     "newsletterConfirm": "Confirm your spot on the {site} waitlist",
     "newsletterWelcome": "You're on the list",
     "welcomeBody": {
@@ -501,6 +498,12 @@
       "ready": "Ready to dive in?",
       "cta": "Go to Dashboard →",
       "help": "If you have any questions, just reply to this email. We're happy to help."
+    },
+    "verifyEmailBody": {
+      "hello": "Hello,",
+      "intro": "This address was entered on {site}, to create an account or to replace the address of one. Confirm that it is yours with the button below. The link is valid for one hour.",
+      "cta": "Confirm my address →",
+      "ignore": "Was it not you? Do not click: without your confirmation nobody can use this address on our site."
     },
     "magicLinkBody": {
       "hello": "Hey there 👋",
@@ -668,7 +671,7 @@
       },
       "c7": {
         "title": "1-click Vercel deploy",
-        "description": "Deploy button in the README. From clone to production in under an hour, plus a built-in demo mode to showcase your product, like this site's live demo."
+        "description": "Deploy button in the README. From clone to production in under an hour."
       },
       "c8": {
         "title": "Plain Next.js, nothing to learn",
@@ -720,7 +723,7 @@
       "$product": {
         "title": "Get product updates by email.",
         "cta": "Subscribe",
-        "disabledNote": "Forms are disabled in the live demo."
+        "disabledNote": "Sign-ups are not open yet."
       },
       "sent": "Almost there: check your inbox to confirm."
     }
@@ -772,7 +775,6 @@
     "blog": "Blog",
     "changelog": "Changelog",
     "signIn": "Sign in",
-    "demo": "Demo",
     "getStarted": "Get started",
     "openMenu": "Open menu",
     "backToTop": "Back to top"
@@ -799,7 +801,7 @@
       "items": [
         {
           "question": "What exactly do I get?",
-          "answer": "A complete SaaS you can run today, not a template to finish.\n\nThe app is plain Next.js 16 with TypeScript and Tailwind 4. Sign-in already works: Google, GitHub, magic link, password and two-factor. Payments run on Stripe, with checkout, webhooks, the Customer Portal, trials and promo codes. The admin panel shows your users, metrics and waitlist, and transactional emails go out through Resend.\n\nAround the app, what brings people to it: a landing page, pricing, a blog with RSS, docs, and SEO built in (sitemap, social previews, structured data, llms.txt).\n\nUnder it, what keeps it working: Prisma 7 with PostgreSQL, a check that your database matches the code before you deploy, unit, end-to-end and accessibility tests, a one-click Vercel deploy and a demo mode.\n\nClone it, fill in a few environment variables, and it runs. MIT licensed, client projects included."
+          "answer": "A complete SaaS you can run today, not a template to finish.\n\nThe app is plain Next.js 16 with TypeScript and Tailwind 4. Sign-in already works: Google, GitHub, magic link, password and two-factor. Payments run on Stripe, with checkout, webhooks, the Customer Portal, trials and promo codes. The admin panel shows your users, metrics and waitlist, and transactional emails go out through Resend.\n\nAround the app, what brings people to it: a landing page, pricing, a blog with RSS, docs, and SEO built in (sitemap, social previews, structured data, llms.txt).\n\nUnder it, what keeps it working: Prisma 7 with PostgreSQL, a check that your database matches the code before you deploy, unit, end-to-end and accessibility tests and a one-click Vercel deploy.\n\nClone it, fill in a few environment variables, and it runs. MIT licensed, client projects included."
         },
         {
           "question": "Why {site} instead of other starter kits?",
@@ -880,7 +882,6 @@
       "launchOffer": "Launched, one-time with updates for life. Leave your email for news on Pro.",
       "waitlistCta": "Get Pro news",
       "waitlistNote": "One short email when there is real news. Unsubscribe anytime, one click.",
-      "formsDisabled": "Forms are disabled in the live demo.",
       "freeFeatures": [
         "Next.js 16, React 19, TypeScript, Tailwind 4",
         "Landing page, blog and docs, ready to make yours",
@@ -893,7 +894,6 @@
         "Dashboard, dark mode, route protection",
         "Unit, end-to-end and accessibility tests",
         "1-click Vercel deploy",
-        "Demo mode: one-click sign-in, sample data",
         "MIT license, use in client projects"
       ],
       "proFeatures": [
@@ -914,7 +914,6 @@
   "planPricing": {
     "$product": {
       "title": "Simple, transparent pricing",
-      "subtitleDemo": "These are example plans, rendered live from the database with monthly and yearly tiers. Sign in to the demo to see the full billing flow, including a one-time lifetime purchase.",
       "subtitle": "Start free and upgrade when you need more. Every plan below comes straight from your database, so your pricing changes without a deploy."
     }
   },
@@ -936,7 +935,7 @@
   "waitlist": {
     "cta": "Join the waitlist",
     "note": "One short email when there is something worth telling you. Unsubscribe anytime, one click.",
-    "disabledNote": "Forms are disabled in the live demo.",
+    "disabledNote": "Sign-ups are not open yet.",
     "consent": "By joining you agree to our <privacy>Privacy Policy</privacy>.",
     "sent": "Almost there: check your inbox to confirm your spot.",
     "emailPlaceholder": "Your email",
@@ -976,8 +975,7 @@
   },
   "contact": {
     "title": "Get in touch",
-    "intro": "Questions, feedback, ideas: we read everything and reply fast. Prefer email? Write to",
-    "formsDisabled": "Forms are disabled in the live demo."
+    "intro": "Questions, feedback, ideas: we read everything and reply fast. Prefer email? Write to"
   },
   "blog": {
     "title": "Blog",
@@ -999,8 +997,7 @@
         "body": "New posts land every few weeks. Leave your address and we will send you the next one.",
         "cta": "Subscribe",
         "note": "One email per post, no more. Unsubscribe anytime, one click."
-      },
-      "disabledNote": "Forms are disabled in the live demo."
+      }
     },
     "readingTime": "{minutes} min read",
     "inCategory": "{count, plural, =0 {No posts} one {# post} other {# posts}} in this category.",
@@ -1070,9 +1067,6 @@
     "dark": "Dark",
     "system": "System"
   },
-  "demo": {
-    "banner": "You're viewing the live demo - jump into the app"
-  },
   "notFound": {
     "badge": "404 Error",
     "title": "Page not found",
@@ -1120,6 +1114,7 @@
   "errors": {
     "unauthorized": "Unauthorized",
     "projectNotFound": "Project not found",
+    "tooManyRequests": "Too many changes in a short time. Try again in a few minutes.",
     "nameRequired": "Name is required",
     "nameTooLong": "Name too long",
     "nameWebAddress": "A name cannot contain a web address",

@@ -1,6 +1,5 @@
-import { getCurrentUser } from "@/lib/auth"
+import { requireAdmin } from "@/lib/auth/admin"
 import { getFormatter, getTranslations } from "next-intl/server"
-import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -33,8 +32,7 @@ export default async function AdminUsersPage({
 }) {
   const t = await getTranslations("admin")
   const format = await getFormatter()
-  const user = await getCurrentUser()
-  if (!user || user.role !== "ADMIN") redirect("/dashboard")
+  await requireAdmin()
 
   const params = await searchParams
   // Guard against non-numeric ?page (e.g. ?page=abc → NaN), which would flow into

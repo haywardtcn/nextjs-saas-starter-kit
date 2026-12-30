@@ -1,11 +1,9 @@
 import Link from "next/link"
-import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { resetPassword } from "@/app/actions/auth"
 import { LogoMark } from "@/components/logo"
 import { PendingButton } from "@/components/auth/pending-button"
 import { Input } from "@/components/ui/input"
-import { siteConfig } from "@/config/site"
 
 export default async function ResetPasswordPage({
   searchParams,
@@ -14,9 +12,6 @@ export default async function ResetPasswordPage({
 }) {
   const { token, error } = await searchParams
   const t = await getTranslations("auth.resetPassword")
-
-  if (process.env.DEMO_MODE === "true") redirect("/login")
-  if (siteConfig.links.demo) redirect(siteConfig.links.demo)
 
   const expired = error === "expired" || !token
 

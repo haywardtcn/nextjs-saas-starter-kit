@@ -52,9 +52,6 @@ export default defineConfig({
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,
         env: {
-          // A demo deployment rejects sign-ups by design, so with this on the
-          // tests would assert nothing.
-          DEMO_MODE: "false",
           // Deliberately blank. With a Resend key present, registering sends a
           // magic link and stops at "check your inbox" instead of signing in,
           // so the suite would both fail and mail a real address on every run.

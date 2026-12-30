@@ -24,6 +24,7 @@ const PROVIDER_LABELS: Record<string, string> = {
 const MESSAGE_IS_ERROR: Record<string, boolean> = {
   unlinked: false,
   password: false,
+  "set-password": false,
   "2fa-enabled": false,
   "2fa-disabled": false,
   "2fa-password": true,
@@ -38,10 +39,10 @@ const MESSAGE_IS_ERROR: Record<string, boolean> = {
   // Not an error: a sign-in that spent a backup code and says so.
   "backup-used": false,
   "last-method": true,
-  demo: true,
   confirm: true,
   subscription: true,
   "last-admin": true,
+  "admin-2fa": true,
   unlink: true,
   policy: true,
   current: true,
@@ -252,7 +253,6 @@ export async function SettingsView({
           <TwoFactorCard
             enabled={user.twoFactorEnabled}
             hasPassword={hasPassword}
-            isDemo={process.env.DEMO_MODE === "true"}
           />
         </CardContent>
       </Card>

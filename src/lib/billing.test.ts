@@ -3,11 +3,81 @@ import type Stripe from "stripe"
 
 // getEntitlement queries the database; importing the module must not construct
 // a real client just to read the constant below.
-vi.mock("@/lib/prisma", () => ({ prisma: {} }))
+const findSubscription = vi.fn()
+const findPurchase = vi.fn()
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    subscription: { findUnique: () => findSubscription(), findFirst: () => findSubscription() },
+    purchase: { findFirst: () => findPurchase() },
+  },
+}))
 
-const { CHECKOUT_BLOCKING_STATUSES, trialDaysFor, subscriptionDates, describeDiscount } = await import(
-  "@/lib/billing"
-)
+const {
+  CHECKOUT_BLOCKING_STATUSES,
+  checkoutOutcome,
+  disputeSuspendsAccess,
+  getEntitlement,
+  trialDaysFor,
+  subscriptionDates,
+  describeDiscount,
+} = await import("@/lib/billing")
+
+describe("getEntitlement", () => {
+  const withStatus = async (status: string | null, purchase: unknown = null) => {
+    findSubscription.mockResolvedValue(status && { id: "s1", status })
+    findPurchase.mockResolvedValue(purchase)
+    return getEntitlement("u1")
+  }
+
+  it.each(["ACTIVE", "TRIALING", "PAST_DUE"])("gives access while %s", async (status) => {
+    expect((await withStatus(status)).kind).toBe("subscription")
+  })
+
+  // Checkout still refuses a second subscription here, which is why the row is
+  // handed back: the page sends the user to the portal instead.
+  it("gives no access once every payment attempt has failed, and says why", async () => {
+    expect(await withStatus("UNPAID")).toEqual({ kind: "free", unpaid: { id: "s1", status: "UNPAID" } })
+  })
+
+  it.each(["CANCELED", "INCOMPLETE", null])("is plainly free with %s", async (status) => {
+    expect(await withStatus(status)).toEqual({ kind: "free", unpaid: null })
+  })
+
+  it("lets a lifetime purchase win, and still reports the subscription", async () => {
+    expect(await withStatus("UNPAID", { id: "p1" })).toMatchObject({
+      kind: "lifetime",
+      subscription: { status: "UNPAID" },
+    })
+  })
+})
+
+describe("checkoutOutcome", () => {
+  const live = { stripeSubscriptionId: "sub_a", status: "ACTIVE" }
+
+  it("stores the first one, a replay, and one that follows an ended one", () => {
+    expect(checkoutOutcome(null, { id: "sub_b", status: "ACTIVE" })).toBe("store")
+    expect(checkoutOutcome(live, { id: "sub_a", status: "ACTIVE" })).toBe("store")
+    expect(checkoutOutcome({ ...live, status: "CANCELED" }, { id: "sub_b", status: "ACTIVE" })).toBe("store")
+  })
+
+  it("does not let an old, ended checkout replace a live subscription", () => {
+    expect(checkoutOutcome(live, { id: "sub_b", status: "CANCELED" })).toBe("ignore")
+  })
+
+  it("reports a customer who is paying twice", () => {
+    expect(checkoutOutcome(live, { id: "sub_b", status: "ACTIVE" })).toBe("duplicate")
+  })
+})
+
+describe("disputeSuspendsAccess", () => {
+  it("suspends while the bank holds the money, and after a loss", () => {
+    for (const s of ["needs_response", "under_review", "lost"]) expect(disputeSuspendsAccess(s)).toBe(true)
+  })
+
+  it("does not suspend for an inquiry, or once it is won", () => {
+    for (const s of ["warning_needs_response", "warning_closed", "won"]) expect(disputeSuspendsAccess(s)).toBe(false)
+  })
+})
 
 describe("CHECKOUT_BLOCKING_STATUSES", () => {
   it("lists the statuses Stripe still manages", () => {

@@ -70,11 +70,6 @@ export async function startTwoFactorSetup(
   const currentUser = await getCurrentUser()
   if (!currentUser) redirect("/login")
 
-  // The demo signs visitors into a shared account that a cron resets every
-  // night. A second factor set up here would outlive the reset for nobody and
-  // lock the next visitor out of the showcase.
-  if (process.env.DEMO_MODE === "true") return { error: "demo" }
-
   const password = String(formData.get("password") ?? "")
   if (!password) return { error: "password" }
   if (!(await checkRateLimit(`2fa-setup:${currentUser.id}`, 5))) return { error: "rate" }
@@ -114,9 +109,6 @@ export async function confirmTwoFactorSetup(
 ): Promise<SetupState> {
   const currentUser = await getCurrentUser()
   if (!currentUser) redirect("/login")
-  // Nothing to confirm on the demo, since setup never starts there; said here
-  // too, so all four 2FA actions answer the demo the same way.
-  if (process.env.DEMO_MODE === "true") return { error: "demo" }
 
   const code = String(formData.get("code") ?? "").replace(/\s/g, "")
   if (!code) return { error: "code" }
@@ -142,7 +134,6 @@ export async function regenerateBackupCodes(
 ): Promise<SetupState> {
   const currentUser = await getCurrentUser()
   if (!currentUser) redirect("/login")
-  if (process.env.DEMO_MODE === "true") return { error: "demo" }
 
   const password = String(formData.get("password") ?? "")
   if (!password) return { error: "password" }
@@ -168,7 +159,6 @@ export async function regenerateBackupCodes(
 export async function disableTwoFactor(formData: FormData) {
   const currentUser = await getCurrentUser()
   if (!currentUser) redirect("/login")
-  if (process.env.DEMO_MODE === "true") redirect(`${SETTINGS}?error=demo`)
 
   const password = String(formData.get("password") ?? "")
   if (!password) redirect(`${SETTINGS}?error=2fa-password`)

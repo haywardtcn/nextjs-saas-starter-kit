@@ -1,5 +1,6 @@
 import { auth } from "@/auth"
-import { NextResponse, type NextRequest } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
+import { contentSecurityPolicy } from "@/lib/csp"
 import createIntlMiddleware from "next-intl/middleware"
 import { routing } from "@/i18n/routing"
 
@@ -37,6 +38,7 @@ const UNLOCALIZED = [
   "/forgot-password",
   "/reset-password",
   "/verify-request",
+  "/verified",
   "/2fa",
   // Root level metadata routes.
   "/sitemap.xml",
@@ -87,8 +89,10 @@ const AUTH_ROUTES = ["/login", "/signup", "/2fa"]
 // else here depends on it, and reading it on every request (the home, the
 // blog, the docs, link prefetches, crawlers) cost a round trip and function
 // time on each one: on Vercel that was most of a small site's CPU.
-export default async function proxy(req: NextRequest) {
+async function route(req: NextRequest) {
   const { pathname } = req.nextUrl
+  // Hands the page the headers added below, the nonce among them.
+  const next = () => NextResponse.next({ request: { headers: req.headers } })
 
   // A guide as Markdown, /docs/billing.md: see src/app/docs-markdown.
   const guide = DOC_MARKDOWN.exec(pathname)
@@ -117,7 +121,7 @@ export default async function proxy(req: NextRequest) {
   if (isAdminRoute) {
     if (!isLoggedIn) return NextResponse.redirect(new URL("/login", req.nextUrl))
     if (!isAdmin) return NextResponse.redirect(new URL("/dashboard", req.nextUrl))
-    return NextResponse.next()
+    return next()
   }
 
   if (isProtectedRoute && !isLoggedIn) {
@@ -128,10 +132,32 @@ export default async function proxy(req: NextRequest) {
   // it goes through locale resolution; the private areas keep the plain
   // response they have always had.
   if (UNLOCALIZED.some((r) => pathname.startsWith(r))) {
-    return NextResponse.next()
+    return next()
   }
 
   return intlMiddleware(req)
+}
+
+/**
+ * Every page gets the Content-Security-Policy, with a nonce of its own. Next
+ * reads it from the request to mark its scripts, the browser from the response
+ * to know which ones to run.
+ */
+export default async function proxy(req: NextRequest) {
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64")
+  const policy = contentSecurityPolicy({
+    nonce,
+    development: process.env.NODE_ENV === "development",
+    https: Boolean(process.env.NEXT_PUBLIC_APP_URL?.startsWith("https://")),
+  })
+
+  const headers = new Headers(req.headers)
+  headers.set("x-nonce", nonce)
+  headers.set("Content-Security-Policy", policy)
+
+  const response = await route(new NextRequest(req, { headers }))
+  response.headers.set("Content-Security-Policy", policy)
+  return response
 }
 
 // Static files in public/ skip the proxy. Videos are listed too: without them

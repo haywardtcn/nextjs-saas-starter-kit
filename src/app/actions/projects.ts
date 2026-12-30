@@ -2,6 +2,7 @@
 
 import { getCurrentUser } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { checkRateLimit } from "@/lib/rate-limit"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
@@ -33,6 +34,7 @@ export async function createProject(
   const t = await getTranslations("errors")
   const user = await getCurrentUser()
   if (!user) return { error: t("unauthorized") }
+  if (!(await checkRateLimit(`projects:${user.id}`, 60))) return { error: t("tooManyRequests") }
 
   const result = (await schema()).safeParse({
     name: formData.get("name"),
@@ -62,6 +64,7 @@ export async function updateProject(
   const t = await getTranslations("errors")
   const user = await getCurrentUser()
   if (!user) return { error: t("unauthorized") }
+  if (!(await checkRateLimit(`projects:${user.id}`, 60))) return { error: t("tooManyRequests") }
 
   const id = String(formData.get("id") ?? "")
   const result = (await schema()).safeParse({

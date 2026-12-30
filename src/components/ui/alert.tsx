@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils"
 /**
  * A standing message about the page, not about something that just happened.
  *
- * Use it for a condition the reader needs to know while they are here: a demo
- * deployment, a plan that expired, a setting that is off. Something that
+ * Use it for a condition the reader needs to know while they are here: a
+ * plan that expired, a setting that is off. Something that
  * happened in response to a click is a toast instead, because it should leave
  * when it stops being news.
  *

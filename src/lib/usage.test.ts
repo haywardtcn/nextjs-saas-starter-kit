@@ -61,7 +61,7 @@ describe("recordUsage", () => {
     expect(createMeterEvent.mock.calls[0][0]).not.toHaveProperty("identifier")
   })
 
-  // Instrumented code has to stay safe in a keyless install and in demo mode,
+  // Instrumented code has to stay safe in a keyless install,
   // or adding a meter call means the feature around it starts throwing.
   it("drops the event instead of throwing when Stripe is not configured", async () => {
     vi.stubEnv("STRIPE_SECRET_KEY", "")

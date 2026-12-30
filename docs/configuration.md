@@ -31,6 +31,7 @@ Where to create them, and the callback URL each provider asks for: [OAuth provid
 |---|---|
 | `RESEND_API_KEY` | Enables all outgoing email: welcome, subscription, **magic link sign-in** and **password reset**. Without it, those two auth flows hide themselves in the UI. |
 | `EMAIL_FROM` | Sender identity, e.g. `"YourApp <hello@yourdomain.com>"`. The domain must be verified in Resend. |
+| `ALERT_EMAIL` | Where the app writes to you when something needs a person: a payment that granted nothing, a dispute. Unset, `NEXT_PUBLIC_CONTACT_EMAIL` is used; with neither, alerts are only in the logs. |
 
 Setup: create an account at [resend.com](https://resend.com), verify your domain, create an API key. The DMARC record to add, and what to do when an email does not arrive, are in [Email](./email.md). Another provider (SMTP, Postmark, SES): see [Your own email provider](./email-providers.md).
 
@@ -60,6 +61,7 @@ Two optional switches, both off unless set to `"true"`:
 |---|---|
 | `UPSTASH_REDIS_REST_URL` | Optional. Unset, the limits live in each instance's memory, which on serverless means a request that lands elsewhere starts from zero. |
 | `UPSTASH_REDIS_REST_TOKEN` | Optional. Set both and the same counters move to Upstash Redis, shared by every instance and region. |
+| `TRUSTED_PROXY_COUNT` | How many proxies stand in front of the app. Empty means 1, right for Vercel. See [Rate limiting](./rate-limiting.md#behind-a-proxy). |
 
 What each limit protects, and which one gains most from a shared store: [Rate limiting](./rate-limiting.md).
 
@@ -67,9 +69,6 @@ What each limit protects, and which one gains most from a shared store: [Rate li
 
 | Variable | Notes |
 |---|---|
-| `DEMO_MODE` | `"true"` turns the deployment into a public demo: one-click shared accounts, real OAuth disabled, email-based auth forms hidden. Use an isolated database. See [A public demo](./public-demo.md). |
-| `NEXT_PUBLIC_DEMO_URL` | On a marketing deployment, points the sign-in links at your demo instance, and they read *Demo* instead of *Sign in*. |
-| `CRON_SECRET` | Demo deployments only. `vercel.json` schedules a daily reseed at 04:00 UTC so shared demo data does not drift; Vercel sends this value as a bearer token and the route refuses to run when it is unset, so an empty value just leaves the reset off. The route deletes every user, and `DEMO_MODE="true"` is the guard that keeps it away from a real database. |
 | `KIT_SITE` | Leave it empty. Reserved for the deployment that sells the kit itself: `"true"` switches the landing copy, pricing (hand-written open source tiers plus a Pro waitlist instead of your `Plan` rows), FAQ, footer license links and the dashboard upsell to talk about the repository rather than about your product. See below. |
 | `WAITLIST_ENABLED` | `"true"` turns on the forms that collect email addresses on their own: the one-line signup in the footer of every public page (which also needs an email provider) and, with `KIT_SITE`, the Pro waitlist. Off by default, so a deployment cannot start collecting addresses before its real privacy policy is live: the policy that ships is a placeholder. A signup you place yourself in a blog post is not affected. |
 | `NEXT_PUBLIC_DISABLE_ANALYTICS` | `"true"` stops mounting Vercel Analytics. Left empty it stays on, which is the useful default on Vercel and the wrong one everywhere you would rather ship no analytics at all. |
@@ -86,8 +85,6 @@ What each limit protects, and which one gains most from a shared store: [Rate li
 **Turning it on in your app gives you our site, not a template of one.** Our headline, our open source tiers and Pro waitlist in place of your `Plan` rows, the license FAQ, the MIT links in the footer, and our name and contact address anywhere you have not set the branding vars. Off is the state you want, and off is the default.
 
 **The mechanism under it is worth having, and that part is yours.** Sections whose wording differs between two deployments carry both variants under `$kit` and `$product` in the message files, and the build drops the one that cannot render, so neither deployment ships the other's copy. Rename the flag, put your own wording under the markers, and you have a marketing site and an app on two domains from one repo, diverging only where they have to. [Languages](./i18n.md) has the details.
-
-**If what you want is a second deployment to show the product off, that is `DEMO_MODE`, not this**: shared one-click accounts, real OAuth off, a daily reseed, and your own app untouched on its own domain.
 
 ### Cookie consent
 

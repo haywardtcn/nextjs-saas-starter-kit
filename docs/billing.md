@@ -29,6 +29,8 @@ Every subscription and purchase belongs to one user: the kit has no organization
 
 The flow: the user picks a plan on `/dashboard/billing`, `POST /api/checkout` validates the price against the `Plan` table and opens Stripe Checkout in `subscription` mode, and the webhook (`/api/webhooks/stripe`) upserts the `Subscription` row when `checkout.session.completed` arrives. Plan changes, cancellations and payment methods are handled by the Stripe Customer Portal (`POST /api/billing/portal`): the kit deliberately ships no in-app proration logic.
 
+**Failed payments.** While Stripe retries the card (`PAST_DUE`) the user keeps access. Once the retries are over and the subscription is `UNPAID`, access stops: the billing page says so and links to the portal, where paying the open invoice brings it back. The two lists are `ACCESS_STATUSES` and `CHECKOUT_BLOCKING_STATUSES` in `src/lib/billing.ts`.
+
 A user with a live subscription cannot start a second checkout; the API returns 400 and points them at the portal.
 
 ## Free trials
@@ -71,4 +73,4 @@ With test keys and the Stripe CLI: [Stripe webhooks](./stripe-webhooks.md#testin
 
 ## Without Stripe
 
-Everything degrades gracefully when `STRIPE_SECRET_KEY` is unset: the billing page renders with checkout buttons disabled, the invoice list explains itself, `recordUsage()` no-ops, and `/api/checkout` returns a clear 503. The promotion code and Stripe Tax switches have no effect without a key. Demo mode (`DEMO_MODE="true"`) disables checkout too, so the public demo can show the billing UI on seeded data without a Stripe account.
+Everything degrades gracefully when `STRIPE_SECRET_KEY` is unset: the billing page renders with checkout buttons disabled, the invoice list explains itself, `recordUsage()` no-ops, and `/api/checkout` returns a clear 503. The promotion code and Stripe Tax switches have no effect without a key.

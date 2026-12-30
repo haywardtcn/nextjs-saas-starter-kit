@@ -138,13 +138,7 @@ await check("a single blog post renders", async () => {
 
 // --- SEO surfaces ---------------------------------------------------------
 
-// A demo deployment is deliberately not indexed: empty sitemap, no Sitemap:
-// line, noindex on the pages. Rather than skipping these checks there, we
-// assert the opposite, so a demo that starts advertising itself to search
-// engines fails the smoke just like a production site that stops.
-const isDemo = health?.demo === true
-
-if (!skipSeo && !isDemo) {
+if (!skipSeo) {
   await check("robots.txt is plain text and points at the sitemap", async () => {
     const response = await get("/robots.txt")
     expect(response.status === 200, `expected 200, got ${response.status}`)
@@ -164,18 +158,6 @@ if (!skipSeo && !isDemo) {
     expect(body.includes("<urlset"), "body is not a sitemap")
     expect(body.includes("<loc>"), "sitemap has no urls")
     return `${body.split("<loc>").length - 1} url(s)`
-  })
-} else if (isDemo) {
-  await check("demo stays out of search results", async () => {
-    const home = await (await get("/")).text()
-    expect(/<meta[^>]+name="robots"[^>]+noindex/i.test(home), "home page has no noindex")
-
-    const sitemap = await (await get("/sitemap.xml")).text()
-    expect(!sitemap.includes("<loc>"), "sitemap is not empty")
-
-    const robots = await (await get("/robots.txt")).text()
-    expect(!/^Sitemap:/m.test(robots), "robots.txt still declares a sitemap")
-    return "noindex, empty sitemap, no Sitemap: line"
   })
 }
 

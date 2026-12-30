@@ -3,7 +3,7 @@ title: Self-hosting
 description: Docker, un VPS o qualsiasi host Node al posto di Vercel.
 group: In produzione
 translated_from: self-hosting.md
-source_checksum: 64f8c853822b
+source_checksum: 0327babffb3d
 ---
 
 # Self-hosting
@@ -23,10 +23,6 @@ npm start          # next start, porta 3000 se non imposti PORT
 ```
 
 Mettilo dietro un reverse proxy per l'HTTPS, applica le migrazioni come su Vercel (vedi [Migrazioni del database](./database-migrations.md)) e tieni vivo il processo con il gestore di servizi del tuo host.
-
-## Il lavoro programmato
-
-L'unica cosa che non viene da sola è il cron di `vercel.json`: lo esegue Vercel, nessun altro. Serve solo a ripristinare una demo pubblica (`/api/cron/reset-demo`, che non parte se `DEMO_MODE` non è `"true"`), quindi la maggior parte dei deploy può ignorarlo. Se una demo la tieni, chiama quel percorso con la stessa cadenza dal tuo scheduler, con `Authorization: Bearer <CRON_SECRET>`.
 
 ## Più di un indirizzo
 

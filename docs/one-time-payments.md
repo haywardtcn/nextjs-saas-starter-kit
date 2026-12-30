@@ -10,6 +10,10 @@ A plan with `interval: "ONE_TIME"` (the seeded "Lifetime" plan) checks out in `p
 
 On `charge.refunded` the webhook marks the purchase `REFUNDED`, which removes the entitlement. Partial refunds keep the purchase intact; only a full refund revokes it.
 
+## Disputes
+
+When a customer asks their bank for the money back, the webhook marks the purchase `DISPUTED`, which removes the entitlement, and emails you the deadline to answer. If you win, access comes back. An inquiry, where the bank has not taken the money yet, only sends the email. A disputed subscription payment also only sends the email: cancelling the subscription is your decision.
+
 ## A lifetime buyer with an old subscription
 
 If a lifetime buyer also has an old subscription, the billing page surfaces it with a hint to cancel it in the portal. The kit does not cancel it automatically; that is a product decision left to you.

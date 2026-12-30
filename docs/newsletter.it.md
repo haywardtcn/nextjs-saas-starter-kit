@@ -3,7 +3,7 @@ title: Newsletter e waitlist
 description: Lista con doppio opt-in, registro del consenso, sincronizzazione con Resend ed export dall'amministrazione.
 group: Contenuti ed email
 translated_from: newsletter.md
-source_checksum: 5602aa64d1ed
+source_checksum: b2c981e787cc
 ---
 
 # Newsletter e waitlist
@@ -39,7 +39,3 @@ Imposta `RESEND_AUDIENCE_ID` per attivare la sincronizzazione. Senza, la lista n
 ## Amministrazione
 
 Il pannello mostra il conteggio dei confermati fra le schede della panoramica (`/admin`) e la lista intera su una pagina sua (`/admin/waitlist`): confermati e in attesa, ogni iscrizione dieci per pagina, e un pulsante **Export CSV** servito da `/api/admin/newsletter-export`, riservato agli amministratori.
-
-## Modalità demo
-
-Con `DEMO_MODE="true"` il modulo resta visibile ma l'API non scrive niente e non manda nessuna email, lo stesso schema del checkout.

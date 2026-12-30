@@ -34,10 +34,6 @@ function localized(
   }))
 }
 export default function sitemap(): MetadataRoute.Sitemap {
-  // A demo deployment is `noindex` (see the root layout): handing search
-  // engines a list of URLs we ask them to ignore only creates noise.
-  if (process.env.DEMO_MODE === "true") return []
-
   // The pages that change when a version ships carry the date of the newest
   // release in the changelog. Posts keep their own date below; the legal pages
   // and the tools carry none, rather than a date that says nothing.

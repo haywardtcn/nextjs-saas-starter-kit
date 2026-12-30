@@ -12,6 +12,7 @@ import {
   FolderKanban,
   LayoutGrid,
   Mail,
+  ScrollText,
   Settings,
   Shield,
   UserRound,
@@ -35,6 +36,7 @@ const menus = {
     { href: "/admin", key: "overview", icon: Shield, exact: true },
     { href: "/admin/users", key: "users", icon: UserRound },
     { href: "/admin/waitlist", key: "waitlist", icon: Mail },
+    { href: "/admin/log", key: "log", icon: ScrollText },
   ],
 }
 
@@ -81,7 +83,7 @@ export function SidebarNav({
 }: {
   variant: keyof typeof menus
   showAdminLink?: boolean
-  /** The kit's manual, while developing and in the demo: see the layout. */
+  /** The kit's manual, while developing: see the layout. */
   showDevDocsLink?: boolean
 }) {
   const t = useTranslations("dashboard.nav")

@@ -21,8 +21,9 @@ const SETTINGS = "/dashboard/settings"
 
 // A subscription in any of these still bills, or is about to: deleting the
 // account under it would leave Stripe charging a customer who no longer exists
-// here. CANCELED, UNPAID and INCOMPLETE never resume on their own.
-const BILLING_STATUSES = ["ACTIVE", "PAST_DUE", "TRIALING"]
+// here. UNPAID is in: paying its open invoice makes it active again.
+// CANCELED and INCOMPLETE never resume on their own.
+const BILLING_STATUSES = ["ACTIVE", "PAST_DUE", "TRIALING", "UNPAID"]
 
 export async function linkProvider(formData: FormData) {
   const provider = String(formData.get("provider") ?? "")
@@ -119,10 +120,6 @@ export async function deleteAccount(formData: FormData) {
   const currentUser = await getCurrentUser()
   if (!currentUser) redirect("/login")
 
-  // A demo deployment runs on seeded accounts that a cron restores. Letting a
-  // visitor delete one would empty the showcase until the next reset.
-  if (process.env.DEMO_MODE === "true") redirect(`${SETTINGS}?error=demo`)
-
   const user = await prisma.user.findUnique({
     where: { id: currentUser.id },
     select: {
@@ -195,10 +192,6 @@ export async function deleteAccount(formData: FormData) {
 export async function changeEmail(formData: FormData) {
   const currentUser = await getCurrentUser()
   if (!currentUser) redirect("/login")
-
-  // Shared demo accounts, restored nightly: moving one would take the showcase
-  // with it until the reset.
-  if (process.env.DEMO_MODE === "true") redirect(`${SETTINGS}?error=demo`)
 
   const parsed = z
     .email()

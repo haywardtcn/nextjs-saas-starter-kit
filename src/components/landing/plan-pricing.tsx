@@ -24,7 +24,6 @@ export async function PlanPricing({
   withJsonLd?: boolean
 }) {
   const t = await getTranslations("planPricing")
-  const isDemo = process.env.DEMO_MODE === "true"
   // See `Pricing`: h2 under the hero on the landing, h1 when it is the
   // heading of /pricing. The styling does not change.
   const Heading = heading
@@ -75,7 +74,7 @@ export async function PlanPricing({
             {t("title")}
           </Heading>
           <p className="mt-4 text-lg text-muted-foreground">
-            {isDemo ? t("subtitleDemo") : t("subtitle")}
+            {t("subtitle")}
           </p>
         </Reveal>
 

@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl"
 
 import { Fragment } from "react"
 import Link from "next/link"
-import { newTab } from "@/lib/new-tab"
 import { usePathname } from "@/i18n/navigation"
 import { Menu } from "lucide-react"
 import { GithubIcon } from "@/components/icons/github"
@@ -19,14 +18,9 @@ import {
 import { sections, useActiveSection } from "@/components/landing/use-active-section"
 
 export function MobileMenu({
-  signInHref,
-  signInToDemo = false,
   starHref,
   isAuthenticated,
 }: {
-  signInHref: string
-  /** The link goes to the demo, so it reads "Demo" rather than "Sign in". */
-  signInToDemo?: boolean
   /** Set only on the kit's own site: see the comment in `navbar.tsx`. */
   starHref?: string | null
   isAuthenticated: boolean
@@ -96,7 +90,7 @@ export function MobileMenu({
           </DropdownMenuItem>
         ) : (
           <>
-            <DropdownMenuItem asChild><Link href={signInHref} {...newTab(signInHref)}>{signInToDemo ? t("demo") : t("signIn")}</Link></DropdownMenuItem>
+            <DropdownMenuItem asChild><Link href="/login">{t("signIn")}</Link></DropdownMenuItem>
             <DropdownMenuItem asChild>
               {starHref ? (
                 <a

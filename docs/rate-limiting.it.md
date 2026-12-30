@@ -3,7 +3,7 @@ title: Limitazione delle richieste
 description: Cosa proteggono i limiti, e come condividerli fra le istanze.
 group: Autenticazione
 translated_from: rate-limiting.md
-source_checksum: 165c1a32efbd
+source_checksum: a05f0f97d5d8
 ---
 
 # Limitazione delle richieste
@@ -21,12 +21,33 @@ Dalla v2.2 il muro dista due variabili d'ambiente. Imposta `UPSTASH_REDIS_REST_U
 
 Se l'archivio condiviso è configurato ma irraggiungibile, il limitatore ricade sul contatore in memoria invece di fallire in una delle due direzioni. Rifiutare tutti porterebbe giù il sito insieme al Redis; lasciar passare tutti toglierebbe la protezione proprio quando qualcosa è già rotto.
 
-## Cosa protegge ogni limite
+## I limiti
 
-Vale la pena sapere quale limite fa cosa, perché il costo di bcrypt ne copre solo uno. Il limite sull'accesso protegge i tentativi di password, e lì il peso lo regge bcrypt. I limiti su magic link, registrazione e reset proteggono invece **l'invio di email**: ognuno stabilisce quanti messaggi un singolo indirizzo può far partire, e bcrypt non c'entra niente. Se quello che stai proteggendo è la bolletta di Resend o la reputazione del tuo dominio, è questo il limite da spostare per primo su un archivio condiviso.
+Ogni numero vale per quindici minuti. Una richiesta deve stare sotto entrambi.
+
+| Cosa | Per IP | Per indirizzo o account |
+|---|---|---|
+| Accesso con password | 20 | 5 |
+| Registrazione, magic link, reset della password, nuovo link di verifica | 20 | 3 |
+| Codice a due fattori all'accesso | 10 | la libreria blocca l'account dopo ripetuti errori |
+| Form dei contatti | 5 | - |
+| Form della newsletter | 5 | 3 |
+| Checkout, portale dei pagamenti | - | 20 |
+| Creare e modificare progetti | - | 60 |
+| Esportazione della newsletter (admin) | - | 10 |
+
+I numeri di accesso ed email sono in `src/lib/auth-limits.ts`. Contano allo stesso modo sia per le richieste dai form sia per quelle mandate direttamente a `/api/auth`. Tutto ciò che sta sotto `/api/auth` ha anche il limite per IP di Better Auth, in produzione.
+
+Il webhook di Stripe non ne ha, di proposito: la firma viene controllata prima di tutto, e un evento rifiutato sarebbe un pagamento di cui non sai niente. Per limitare una tua route, chiama `apiRateLimit("nome", user.id, 20)` e restituisci quello che ti dà.
 
 ## Dietro un proxy
 
-I form pubblici (contatti, newsletter) sono limitati per IP invece che per indirizzo email.
+L'IP viene letto da `x-forwarded-for`. Ogni proxy aggiunge in fondo a quell'header l'indirizzo che ha visto, e un client può scrivere qualsiasi cosa davanti, quindi il kit conta da destra: `TRUSTED_PROXY_COUNT` dice quanti proxy usi.
 
-L'IP viene letto da `x-forwarded-for`. Vercel lo imposta sempre; un host Node nudo, o un proxy che non lo aggiunge, lascia il kit senza un indirizzo su cui contare, e si ripiega su un unico secchio condiviso: quei form si fermano a cinque invii ogni quindici minuti **per tutti insieme**. Nella direzione opposta, dove l'header arriva da un proxy che non controlli, un client se lo scrive da solo e il limite per IP smette di significare qualcosa. Imposta l'header nel tuo proxy, e assicurati che sia il proxy a scriverlo e non il client.
+| La tua configurazione | `TRUSTED_PROXY_COUNT` |
+|---|---|
+| Vercel, o un solo nginx, Caddy o load balancer | lasciala vuota (1) |
+| Due proxy, per esempio Cloudflare davanti a nginx | `2` |
+| Nessun proxy, l'app risponde direttamente a internet | `0` |
+
+**Un numero troppo alto permette a un visitatore di inventarsi un indirizzo** e non incontrare mai i limiti per IP. Senza un indirizzo da leggere, tutti i visitatori condividono un solo conteggio, quindi su un host nudo un'ora affollata può bloccare i form per tutti: metti davanti un proxy che imposti l'header.

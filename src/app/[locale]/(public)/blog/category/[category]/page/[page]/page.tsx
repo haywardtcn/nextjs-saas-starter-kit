@@ -7,16 +7,6 @@ import { siteConfig } from "@/config/site"
 import { pageMetadata } from "@/lib/metadata"
 
 /** Pages two and up of a category. Page 1 stays at the bare category address. */
-export function generateStaticParams() {
-  return getCategories().flatMap((c) => {
-    const { totalPages } = paginate(getPostsByCategory(c.slug), 1)
-    return Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => ({
-      category: c.slug,
-      page: String(i + 2),
-    }))
-  })
-}
-
 export async function generateMetadata({
   params,
 }: {

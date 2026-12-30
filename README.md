@@ -54,7 +54,6 @@ Most SaaS boilerplates either cost a few hundred dollars or ship as a barebones 
 - 🧩 **A complete SaaS, not a starter demo**: auth with two-factor and session management, billing, an admin panel with real MRR metrics, transactional emails and a polished landing page.
 - 📖 **MIT licensed**: use it for anything, commercial included. No license keys, no unlock fees.
 - 🌍 **Ships in more than one language**: every user-facing string lives in a message file, with routing, fallback and a language switch already wired. No translation service and no account required, and it is in the free kit instead of a paid add-on.
-- 🕹️ **A publishable demo, built in**: one env var turns a deployment into a safe public demo of *your* product, with one-click explore accounts and writes disabled. Normally that is something you build yourself.
 
 ---
 
@@ -71,7 +70,6 @@ Most SaaS boilerplates either cost a few hundred dollars or ship as a barebones 
 | 🎨 | **Design system** | Custom Tailwind v4 UI (Button, Card, Badge, Input, Table), brand-neutral by default with one-file or env rebranding |
 | 🌗 | **Dark mode** | System-aware theme with no flash of unstyled content |
 | 🧱 | **Landing page** | Hero, Features, Pricing and FAQ sections ready to edit |
-| 🕹️ | **Demo mode** | Ship a public demo of your product: `DEMO_MODE="true"` gives one-click explore accounts, disabled writes and checkout, and a seeded dataset you can reset |
 | ✍️ | **Blog & content** | File-based MDX blog with categories and an RSS feed: write a Markdown file, commit, publish |
 | 📚 | **Docs with search** | Markdown guides in groups, Ctrl+K through the docs, the changelog and the blog with no external service, and a Markdown copy of each guide for AI assistants |
 | 🔎 | **SEO** | Sitemap, robots, dynamic Open Graph images and Article JSON-LD out of the box |
@@ -241,25 +239,6 @@ Change those, replace the landing copy, and the kit is fully yours. The only int
 
 ---
 
-## 🕹️ Demo mode
-
-Want a public demo of your product (like [the kit's own demo](https://demo.openstarterkit.dev)) without collecting anyone's personal data? Deploy a second instance of this repo against an **isolated database** and set:
-
-```bash
-DEMO_MODE="true"          # on the demo deployment
-NEXT_PUBLIC_DEMO_URL=""   # on the marketing deployment → points "Sign in"/"Demo" at the demo
-```
-
-With `DEMO_MODE` on, the OAuth buttons are disabled and the login page offers **one-click shared accounts** instead: *Explore as User* and *Explore as Admin* (so visitors can see the admin panel too). Fill the demo database with believable fake users, subscriptions and projects:
-
-```bash
-npm run db:seed:demo   # ⚠️ wipes users/projects and recreates fixtures; re-run to reset
-```
-
-No real emails, no real payments (use Stripe test keys), nothing to GDPR-worry about.
-
----
-
 ## 📁 Project structure
 
 ```
@@ -298,8 +277,7 @@ prisma/
 ├── schema.prisma          # User, Account, Session, TwoFactor, Verification, Plan,
 │                          #   Subscription, Purchase, Project, NewsletterSubscriber
 ├── migrations/
-├── seed.ts                # Seeds example plans (replace with your own)
-└── seed-demo.ts           # Sample data for a public demo
+└── seed.ts                # Seeds example plans (replace with your own)
 ```
 
 ### Everyday commands
@@ -375,7 +353,7 @@ npm run smoke -- https://your-app.com --expect-version 2.10.0
 
 Checks a running deployment from the outside: `/api/health` (including whether the database has every migration the build ships), home, blog index, feed, a real post, the SEO surfaces, and two routing guards (an unknown path is a 404, `/dashboard` redirects to sign in). With `--expect-version` it also compares the version the site reports with the one you are releasing, which is how you catch a deploy that succeeded while still serving the previous build.
 
-Every request is a GET, so it is safe to run against production. The flows that write something (contact form, waitlist) send real email and stay on the manual checklist. Demo deployments are detected from `/api/health` and checked the other way around: the smoke verifies they are *not* indexable.
+Every request is a GET, so it is safe to run against production. The flows that write something (contact form, waitlist) send real email and stay on the manual checklist.
 
 ### Dependency updates
 
