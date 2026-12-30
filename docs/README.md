@@ -48,6 +48,8 @@ Everything you need to go from `git clone` to production.
 - [Deployment](./deployment.md): ship to Vercel: production env, first deploy, going admin.
 - [Database migrations](./database-migrations.md): apply them to the right database, and check before and after.
 - [Self-hosting](./self-hosting.md): Docker, a VPS or any Node host instead of Vercel.
+- [Security](./security.md): the browser policy, the rules for admins, the activity log, and what is encrypted.
+- [Backups](./backups.md): copy the database, and prove that the copy restores.
 
 ## Upgrading
 

@@ -1,9 +1,8 @@
-import { getCurrentUser } from "@/lib/auth"
+import { requireAdmin } from "@/lib/auth/admin"
 import { currentPlanName } from "@/lib/billing"
 import { getMessages, getTranslations } from "next-intl/server"
 import { NextIntlClientProvider } from "next-intl"
 import { MESSAGE_SCOPES, pickMessages } from "@/i18n/scopes"
-import { redirect } from "next/navigation"
 import Link from "next/link"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { UserMenu } from "@/components/dashboard/user-menu"
@@ -15,10 +14,8 @@ import { HeaderBreadcrumbs } from "@/components/dashboard/header-breadcrumbs"
 import { Shield } from "lucide-react"
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const user = await getCurrentUser()
+  const user = await requireAdmin()
   const t = await getTranslations("admin")
-  if (!user) redirect("/login")
-  if (user.role !== "ADMIN") redirect("/dashboard")
   const plan = await currentPlanName(user.id)
 
   return (
@@ -46,7 +43,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-border bg-background px-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <SidebarCollapseToggle />
-              <HeaderBreadcrumbs menu="admin" accent icon={<Shield className="h-4 w-4" />} base={{ name: t("badge"), href: "/admin" }} labels={{ users: t("usersTitle"), waitlist: t("waitlistTitle") }} />
+              <HeaderBreadcrumbs menu="admin" accent icon={<Shield className="h-4 w-4" />} base={{ name: t("badge"), href: "/admin" }} labels={{ users: t("usersTitle"), waitlist: t("waitlistTitle"), log: t("logTitle") }} />
             </div>
             <div className="flex items-center gap-1 sm:hidden">
               {/* Below 640px the sidebar itself, over the whole screen. */}

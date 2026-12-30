@@ -12,6 +12,7 @@ import {
   FolderKanban,
   LayoutGrid,
   Mail,
+  ScrollText,
   Settings,
   Shield,
   UserRound,
@@ -35,6 +36,7 @@ const menus = {
     { href: "/admin", key: "overview", icon: Shield, exact: true },
     { href: "/admin/users", key: "users", icon: UserRound },
     { href: "/admin/waitlist", key: "waitlist", icon: Mail },
+    { href: "/admin/log", key: "log", icon: ScrollText },
   ],
 }
 

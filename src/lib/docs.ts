@@ -258,6 +258,16 @@ const KIT_GUIDES: {
         title: "Self-hosting",
         description: "Docker, a VPS or any Node host instead of Vercel.",
       },
+      {
+        slug: "security",
+        title: "Security",
+        description: "The browser policy, the rules for admins, the activity log, and what is encrypted.",
+      },
+      {
+        slug: "backups",
+        title: "Backups",
+        description: "Copy the database, and prove that the copy restores.",
+      },
     ],
   },
   {

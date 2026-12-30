@@ -267,6 +267,11 @@ export const auth = betterAuth({
     // With two-factor authentication on the account, that convenience becomes a
     // way around it. See `validateUserInfo` below.
     accountLinking: { enabled: true },
+    // The access and refresh tokens Google and GitHub hand out, encrypted with
+    // AUTH_SECRET: a leaked backup must not open anybody's account over there.
+    // Rows written before this stay readable, and are encrypted at the next
+    // sign-in with that provider.
+    encryptOAuthTokens: true,
   },
 
 

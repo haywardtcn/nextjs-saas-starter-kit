@@ -4,7 +4,7 @@ description: "In produzione su Vercel: variabili, primo deploy, e come diventare
 group: In produzione
 group_description: Il deploy su Vercel o sul tuo server, e le migrazioni fatte in sicurezza.
 translated_from: deployment.md
-source_checksum: 2128816a9d8b
+source_checksum: 445c19a2fc9f
 ---
 
 # Deployment
@@ -56,5 +56,7 @@ npm run db:studio
 ```
 
 Trova il tuo utente nella tabella `User` e imposta `role` su `ADMIN`. La tua sessione rilegge il ruolo entro un minuto, quindi la scorciatoia al pannello di amministrazione compare nella sidebar della dashboard senza bisogno di uscire e rientrare. Da lì puoi promuovere altre persone dal pannello stesso, e per loro vale lo stesso minuto.
+
+**Il pannello si apre solo con la verifica in due passaggi attiva.** Senza, vieni mandato nelle impostazioni ad attivarla. Altro in [Sicurezza](./security.md).
 
 > Stai aggiornando da una versione precedente alla 1.6.4? Il ruolo veniva letto solo alla creazione della sessione, quindi questo passaggio sembrava non fare niente finché non uscivi e rientravi. Non c'è nulla da migrare: la correzione è nel codice.

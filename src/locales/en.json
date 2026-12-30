@@ -230,6 +230,7 @@
         "last-method": "You can't disconnect your only sign-in method. Set a password first.",
         "unlink": "That account could not be disconnected.",
         "policy": "Passwords must be 8 to 72 characters.",
+        "admin-2fa": "The admin panel needs two-factor authentication on your account. Turn it on below, then open the panel again.",
         "current": "The current password you entered is wrong.",
         "confirm": "The address did not match, so nothing was deleted.",
         "subscription": "Your subscription could not be cancelled, so nothing was deleted. Cancel it in the billing portal and try again.",
@@ -380,6 +381,7 @@
       "overview": "Overview",
       "users": "Users",
       "waitlist": "Waitlist",
+      "log": "Activity log",
       "adminPanel": "Admin Panel",
       "devDocs": "Developer docs",
       "newTab": "(opens in a new tab)",
@@ -437,7 +439,17 @@
     "promoteDescription": "{email} will see every account and the waitlist, and will be able to make other admins. This panel has no button to take the role back.",
     "cancel": "Cancel",
     "rolePromoted": "User promoted to admin. Their session picks it up within a minute.",
-    "roleFailed": "Failed to update role"
+    "roleFailed": "Failed to update role",
+    "logTitle": "Activity log",
+    "logSubtitle": "What admins did, newest first. Nothing here can be edited.",
+    "logCount": "{count, plural, =0 {Nothing yet} one {# action} other {# actions}}",
+    "logBy": "By {actor}",
+    "logByFrom": "By {actor}, from {ip}",
+    "logPagination": "Activity log pages",
+    "logActions": {
+      "role-changed": "Changed the role of {target} to {detail}",
+      "newsletter-exported": "Exported the waitlist ({detail} addresses)"
+    }
   },
   "billing": {
     "checkout": {

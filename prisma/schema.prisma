@@ -71,6 +71,22 @@ model User {
   updatedAt             DateTime      @updatedAt
 }
 
+// What admins did, one row per action (src/lib/admin-log.ts). No relations on
+// purpose: a line has to outlive the accounts it names.
+model AdminLog {
+  id          String   @id @default(cuid())
+  action      String
+  actorId     String
+  actorEmail  String
+  targetId    String?
+  targetEmail String?
+  detail      String?
+  ip          String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
 // One row per way of signing in. OAuth accounts and the email+password
 // credential both live here, and the password hash is a column on THIS table,
 // not on User: it is the single most consequential difference from Auth.js, and

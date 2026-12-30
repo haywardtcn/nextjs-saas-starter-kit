@@ -1,4 +1,5 @@
-import { getCurrentUser } from "@/lib/auth"
+import { getAdmin } from "@/lib/auth/admin"
+import { recordAdminAction } from "@/lib/admin-log"
 import { prisma } from "@/lib/prisma"
 import { apiRateLimit } from "@/lib/rate-limit"
 import { csvCell } from "@/lib/csv"
@@ -10,14 +11,15 @@ import { csvCell } from "@/lib/csv"
  * opt-in for each address.
  */
 export async function GET() {
-  const user = await getCurrentUser()
-  if (!user || user.role !== "ADMIN") {
+  const user = await getAdmin()
+  if (!user) {
     return new Response("Forbidden", { status: 403 })
   }
   const limited = await apiRateLimit("export", user.id, 10)
   if (limited) return limited
 
   const subs = await prisma.newsletterSubscriber.findMany({ orderBy: { createdAt: "asc" } })
+  await recordAdminAction(prisma, { actor: user, action: "newsletter-exported", detail: String(subs.length) })
 
   const lines = ["email,source,requested_at,confirmed_at,unsubscribed_at"]
   for (const s of subs) {

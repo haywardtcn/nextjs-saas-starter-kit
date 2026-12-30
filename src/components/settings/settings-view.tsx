@@ -42,6 +42,7 @@ const MESSAGE_IS_ERROR: Record<string, boolean> = {
   confirm: true,
   subscription: true,
   "last-admin": true,
+  "admin-2fa": true,
   unlink: true,
   policy: true,
   current: true,

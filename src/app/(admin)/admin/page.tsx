@@ -1,4 +1,4 @@
-import { getCurrentUser } from "@/lib/auth"
+import { requireAdmin } from "@/lib/auth/admin"
 import { getTranslations } from "next-intl/server"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
@@ -40,8 +40,7 @@ export default async function AdminPage({
   searchParams: Promise<{ page?: string; search?: string }>
 }) {
   const t = await getTranslations("admin")
-  const user = await getCurrentUser()
-  if (!user || user.role !== "ADMIN") redirect("/dashboard")
+  await requireAdmin()
 
   // The users list moved to /admin/users in 2.5.0: a bookmarked page or
   // search of the old table lands on the same results there.

@@ -22,6 +22,8 @@
     "check:deploy": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/check-deploy.mjs",
     "db:migrate": "prisma migrate deploy",
     "db:generate": "prisma generate",
+    "db:backup": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/backup.mjs",
+    "db:restore": "node scripts/backup.mjs restore",
     "db:studio": "prisma studio",
     "db:seed": "node --env-file-if-exists=.env --env-file-if-exists=.env.local -r ts-node/register prisma/seed.ts"
   },

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { headers } from "next/headers"
 import { Geist, Geist_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { Toaster } from "@/components/ui/sonner"
@@ -41,6 +42,10 @@ const sidebarInit =
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const brandCss = brandOverrideCss()
+  // Set by src/proxy.ts. Reading it here also makes every page dynamic, which
+  // the policy needs: a page rendered at build time has no nonce on its scripts,
+  // and the browser would refuse all of them.
+  const nonce = (await headers()).get("x-nonce") ?? undefined
   // Read from the request instead of hardcoded. This layout sits above
   // `[locale]` so it cannot take the segment as a param, but the locale is
   // already resolved when it renders. Outside the localized surface (dashboard,
@@ -60,7 +65,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        <script dangerouslySetInnerHTML={{ __html: `${themeInit};${sidebarInit}` }} />
+        {/* Browsers hide the nonce once the page is parsed, so React sees a
+            difference that is not one. */}
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `${themeInit};${sidebarInit}` }} />
         {brandCss && <style dangerouslySetInnerHTML={{ __html: brandCss }} />}
         {/* Sits at the root, not inside `[locale]`, so that client components
             in the dashboard, the admin panel and the sign-in pages can read
