@@ -4,15 +4,19 @@
 
 
 <p align="center">
-  <strong>The free, open-source Next.js SaaS starter kit.</strong><br/>
-  Auth, payments, admin and emails, wired up and production-ready. Ship your product this weekend.
+  <strong>An open-source Next.js starter for a micro-SaaS, in English and Traditional Chinese.</strong><br/>
+  Sign-in, Stripe payments, an admin panel and emails, already connected.
 </p>
 
 <p align="center">
-  <a href="./CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-2.10.0-6366f1.svg" /></a>
+  <sub>A fork of <a href="https://github.com/openstarterkit/nextjs-saas-starter-kit">OpenStarterKit</a> 2.10.0. <a href="#-what-this-fork-changes">What it changes</a></sub>
+</p>
+
+<p align="center">
+  <a href="./CHANGELOG.md"><img alt="Based on OpenStarterKit 2.10.0" src="https://img.shields.io/badge/based_on-2.10.0-6366f1.svg" /></a>
   <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg" /></a>
-  <a href="https://github.com/openstarterkit/nextjs-saas-starter-kit/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/openstarterkit/nextjs-saas-starter-kit/actions/workflows/ci.yml/badge.svg" /></a>
-  <a href="https://scorecard.dev/viewer/?uri=github.com/openstarterkit/nextjs-saas-starter-kit"><img alt="OpenSSF Scorecard" src="https://api.scorecard.dev/projects/github.com/openstarterkit/nextjs-saas-starter-kit/badge" /></a>
+  <a href="https://github.com/haywardtcn/nextjs-saas-starter-kit/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/haywardtcn/nextjs-saas-starter-kit/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
+  <a href="https://github.com/haywardtcn/nextjs-saas-starter-kit/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://github.com/haywardtcn/nextjs-saas-starter-kit/actions/workflows/codeql.yml/badge.svg?branch=main" /></a>
   <img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" />
 </p>
 
@@ -28,32 +32,48 @@
 </p>
 
 <p align="center">
-  <a href="https://vercel.com/new/clone?repository-url=https://github.com/openstarterkit/nextjs-saas-starter-kit&env=DATABASE_URL,AUTH_SECRET,NEXT_PUBLIC_APP_URL&envDescription=The%20three%20values%20OpenStarterKit%20needs%20to%20start.%20Sign-in%20providers%2C%20Stripe%20and%20email%20can%20be%20added%20later&envLink=https://github.com/openstarterkit/nextjs-saas-starter-kit/blob/main/.env.example&project-name=nextjs-saas-starter-kit&repository-name=nextjs-saas-starter-kit">
+  <a href="https://vercel.com/new/clone?repository-url=https://github.com/haywardtcn/nextjs-saas-starter-kit&env=DATABASE_URL,AUTH_SECRET,NEXT_PUBLIC_APP_URL&envDescription=The%20three%20values%20the%20kit%20needs%20to%20start.%20Sign-in%20providers%2C%20Stripe%20and%20email%20can%20be%20added%20later&envLink=https://github.com/haywardtcn/nextjs-saas-starter-kit/blob/main/.env.example&project-name=nextjs-saas-starter-kit&repository-name=nextjs-saas-starter-kit">
     <img alt="Deploy with Vercel" src="https://vercel.com/button" />
   </a>
 </p>
 
 <p align="center">
+  <a href="#-what-this-fork-changes">This fork</a> ·
   <a href="#-features">Features</a> ·
   <a href="#-tech-stack">Tech stack</a> ·
   <a href="#-quick-start">Quick start</a> ·
   <a href="./docs/README.md">Docs</a> ·
-  <a href="#-deploy">Deploy</a> ·
-  <a href="#-project-structure">Structure</a> ·
-  <a href="./ROADMAP.md">Roadmap</a>
+  <a href="#%EF%B8%8F-deploy">Deploy</a> ·
+  <a href="#-project-structure">Structure</a>
 </p>
 
 ---
 
-## ✨ Why OpenStarterKit?
+## ✨ Why this kit?
 
-Most SaaS boilerplates either cost a few hundred dollars or ship as a barebones demo. **OpenStarterKit is different:**
+- 💳 **Payments are included**: Stripe Checkout, the Customer Portal and signature-verified webhooks, for subscriptions and one-time purchases.
+- 🔓 **It is plain Next.js**: the App Router, Server Actions and Prisma behave as their own docs say, on plain PostgreSQL. Host it anywhere and own your data.
+- 🧩 **It is a complete SaaS**: sign-in with two-factor authentication, billing, an admin panel with MRR, transactional emails and a landing page.
+- 🌍 **It speaks two languages throughout**: English and Traditional Chinese, from the landing page to the dashboard and the emails.
+- 📖 **MIT licensed**: use it for anything, commercial included.
 
-- 💳 **Payments included in the free tier**: full Stripe Checkout, Customer Portal and webhooks, not paywalled behind a Pro plan.
-- 🔓 **It is plain Next.js**: no compiler, no config DSL, no proprietary CLI. The App Router, Server Actions and Prisma behave exactly as their own docs say, with plain PostgreSQL underneath: host it anywhere, own your data.
-- 🧩 **A complete SaaS, not a starter demo**: auth with two-factor and session management, billing, an admin panel with real MRR metrics, transactional emails and a polished landing page.
-- 📖 **MIT licensed**: use it for anything, commercial included. No license keys, no unlock fees.
-- 🌍 **Ships in English and Traditional Chinese**, from the landing page to the dashboard and the emails, which go out in the recipient's language. Every user-facing string lives in a message file, with routing, fallback and a language switch already wired. No translation service and no account required, and it is in the free kit instead of a paid add-on.
+---
+
+## 🔀 What this fork changes
+
+Compared with OpenStarterKit 2.10.0:
+
+| Area | Change |
+|---|---|
+| **Languages** | Traditional Chinese (`zh-HK`) added. The dashboard, the admin panel, the sign-in pages and the emails are translated too, and a customer gets emails in their own language |
+| **Sign-up** | With email configured, an address must be confirmed before the first session. Confirming it from another browser removes any password or session set earlier by somebody else |
+| **Billing** | A subscription Stripe has marked unpaid no longer gives access; one with a failed payment still being retried does. A payment that matches no plan makes Stripe retry and emails you. Disputes suspend a one-time purchase, and late events cannot overwrite newer ones |
+| **Rate limits** | Applied by IP, by email address and by account, with a client IP that a visitor cannot forge |
+| **Security** | A Content-Security-Policy with a nonce per request, two-factor authentication required for admins in production, an admin activity log, and encrypted Google and GitHub tokens |
+| **Operations** | `npm run db:backup` and `db:restore`, plus CodeQL scanning |
+| **Removed** | Demo mode. There are two modes: development and production |
+
+**Not tested yet with live services**: real Stripe payments, Resend delivery, and Google or GitHub sign-in. Try each with a test account before you launch.
 
 ---
 
@@ -61,22 +81,23 @@ Most SaaS boilerplates either cost a few hundred dollars or ship as a barebones 
 
 | | Feature | What you get |
 |---|---|---|
-| 🔐 | **Authentication** | Better Auth: Google + GitHub OAuth, magic link, email + password with reset, account linking, self-hosted two-factor (TOTP) with backup codes, and active session management |
-| 💳 | **Payments** | Stripe Checkout, Customer Portal, signature-verified webhooks, subscriptions + one-time payments, free trials, promotion codes, optional Stripe Tax, PDF invoices, multiple tiers, usage-based example |
-| 🛠️ | **Admin panel** | User management, search + pagination, live MRR metrics, promote users to admin |
+| 🔐 | **Authentication** | Better Auth: Google + GitHub OAuth, magic link, email + password with confirmed addresses and reset, account linking, self-hosted two-factor (TOTP) with backup codes, and active session management |
+| 💳 | **Payments** | Stripe Checkout, Customer Portal, signature-verified webhooks, subscriptions + one-time payments, free trials, promotion codes, optional Stripe Tax, PDF invoices, refunds and disputes, multiple tiers, usage-based example |
+| 🛠️ | **Admin panel** | User management, search + pagination, live MRR metrics, roles, an activity log, and two-factor authentication required in production |
 | 📊 | **User dashboard** | Plan status, billing history, profile & settings |
 | 📁 | **Projects CRUD** | A ready example resource with ownership checks to build on |
-| 📧 | **Transactional email** | Resend-powered welcome, subscription, magic link, password reset and email-change confirmation messages |
+| 📧 | **Transactional email** | Resend-powered welcome, subscription, magic link, password reset and email-change confirmation messages, in the recipient's language |
 | 🎨 | **Design system** | Custom Tailwind v4 UI (Button, Card, Badge, Input, Table), brand-neutral by default with one-file or env rebranding |
 | 🌗 | **Dark mode** | System-aware theme with no flash of unstyled content |
 | 🧱 | **Landing page** | Hero, Features, Pricing and FAQ sections ready to edit |
 | ✍️ | **Blog & content** | File-based MDX blog with categories and an RSS feed: write a Markdown file, commit, publish |
 | 📚 | **Docs with search** | Markdown guides in groups, Ctrl+K through the docs, the changelog and the blog with no external service, and a Markdown copy of each guide for AI assistants |
 | 🔎 | **SEO** | Sitemap, robots, dynamic Open Graph images and Article JSON-LD out of the box |
-| 🌍 | **i18n** | English and Traditional Chinese throughout, dashboard and emails included; next-intl with a prefix only for non-default locales, per-key fallback to English, `hreflang`, and bilingual Markdown docs with a staleness check |
+| 🌍 | **i18n** | English and Traditional Chinese throughout, dashboard and emails included; next-intl with a prefix only for non-default locales, per-key fallback to English, `hreflang`, and docs in English and Italian with a staleness check |
 | 📨 | **Waitlist & contact** | Double opt-in newsletter waitlist (admin export, Resend sync) and a spam-protected contact form |
 | 🤖 | **AI-ready** | Ships agent instructions for Claude Code, Cursor and Copilot (`AGENTS.md`) so your assistant is productive on day one |
-| ✅ | **CI + security** | GitHub Actions pipeline (lint, tests, build, secret scan), security headers, per-endpoint rate limiting, password sign-in included (in-memory by default, two optional env vars move it to a shared store), an axe-core accessibility audit against WCAG 2.1 AA across the app, Dependabot with grouped updates |
+| 🔒 | **Security** | Content-Security-Policy with a nonce per request, rate limits by IP, address and account (in memory by default, two optional variables move them to a shared store), encrypted provider tokens, and database backup and restore commands |
+| ✅ | **CI** | GitHub Actions for lint, tests, build, dependency audit, secret scan and CodeQL, with grouped Dependabot updates. An axe-core accessibility audit against WCAG 2.1 AA runs with the end-to-end tests |
 
 ---
 
@@ -90,31 +111,36 @@ Most SaaS boilerplates either cost a few hundred dollars or ship as a barebones 
 - **Notifications**: [Sonner](https://sonner.emilkowal.ski) for toasts, wired to every success and failure the interface reports back, Server Actions included.
 - **Auth**: [Better Auth](https://better-auth.com) with Google and GitHub OAuth, magic link, email and password, and two-factor authentication you host yourself. Sessions live in your own database, so there is no auth vendor and no per-user pricing as you grow.
 - **Database**: [Prisma 7](https://www.prisma.io) on [PostgreSQL](https://www.postgresql.org). Plain Postgres underneath keeps your data portable, and [Neon](https://neon.tech) has a free managed tier if you would rather not run one yourself.
-- **Payments**: [Stripe](https://stripe.com) with Checkout, the Customer Portal and signature-verified webhooks, in the free kit instead of behind a Pro plan.
+- **Payments**: [Stripe](https://stripe.com) with Checkout, the Customer Portal and signature-verified webhooks.
 - **Emails**: [Resend](https://resend.com) for welcome, subscription, magic link and password reset messages, with the templates in your repository rather than in a dashboard you do not own.
-- **Internationalization**: [next-intl](https://next-intl.dev) with plain JSON message files, plus routing, fallback and a language switch already wired.
+- **Internationalization**: [next-intl](https://next-intl.dev) with plain JSON message files. Public pages carry the language in the address; the dashboard, sign-in pages and emails take it from the visitor's choice and their account.
 - **Validation**: [Zod](https://zod.dev) on forms, Server Actions and the environment schema, with the same definitions shared by client and server.
 - **Content**: the blog and docs are Markdown files with frontmatter, rendered through [MDX](https://mdxjs.com) with GitHub Flavored Markdown, so publishing a post means adding a file to the repository.
 - **Analytics**: [Vercel Analytics](https://vercel.com/analytics), mounted in the root layout and active on Vercel deployments. Delete the component if you would rather collect nothing.
-- **Tests**: [Vitest](https://vitest.dev) on the pure logic, the health endpoint and the Stripe webhook, and [Playwright](https://playwright.dev) end to end on signup, sign-in, checkout, two-factor and accessibility.
-- **CI**: [GitHub Actions](https://github.com/features/actions) running lint, tests, build, `npm audit` and a secret scan on every push, so a broken or vulnerable commit, or one with a key inside, fails before it reaches you.
+- **Tests**: [Vitest](https://vitest.dev) on the pure logic, the health endpoint and the Stripe webhook, and [Playwright](https://playwright.dev) end to end on signup, sign-in, checkout, two-factor, languages and accessibility.
+- **CI**: [GitHub Actions](https://github.com/features/actions) running lint, tests, build, `npm audit`, a secret scan and CodeQL on pull requests and on `main`.
 
 ### Routes
 
 ```
 /                    → Landing page (Hero, Features, Pricing, FAQ)
 /pricing             → Dedicated pricing page
+/zh-HK               → The same public pages in Traditional Chinese (/zh-HK/pricing, …)
 /login               → Sign in (OAuth, magic link, email + password)
 /signup              → Create an account
 /forgot-password     → Password reset request (+ /reset-password)
 /2fa                 → Second factor, when the account has one
 /dashboard           → User overview + plan status
+/dashboard/projects  → Example resource with ownership checks
 /dashboard/billing   → Subscription management + invoice history
 /dashboard/settings  → Profile, sign-in methods, password, two-factor & active sessions
-/admin               → Admin panel (ADMIN role required)
+/admin               → Admin panel (ADMIN role, and two-factor in production)
 /admin/users         → Users: search, pagination, promote to admin
 /admin/waitlist      → Newsletter signups and the CSV export
+/admin/log           → Role changes and exports: who, when, from which IP
 ```
+
+`/dashboard`, `/admin` and the sign-in pages have the same address in every language.
 
 ---
 
@@ -124,22 +150,16 @@ Most SaaS boilerplates either cost a few hundred dollars or ship as a barebones 
   <img src="public/media/quick-setup.webp" alt="A terminal runs git clone, npm install and npm run dev, then the app opens at localhost:3000" width="100%" />
 </p>
 
-> 📚 Prefer step-by-step guides? The full documentation lives in [docs/](./docs/README.md) and is rendered at [openstarterkit.dev/docs](https://openstarterkit.dev/docs): getting started, configuration, authentication, deployment.
+> 📚 Prefer step-by-step guides? The full documentation is in [docs/](./docs/README.md). The same guides at openstarterkit.dev describe the original kit, without the changes in this fork.
 
 **You need:** Node 24 or newer, git, and a PostgreSQL database ([Neon](https://neon.tech) has a free tier).
 
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/openstarterkit/nextjs-saas-starter-kit.git
+git clone https://github.com/haywardtcn/nextjs-saas-starter-kit.git
 cd nextjs-saas-starter-kit
 npm install
-```
-
-GitHub down, or not on GitHub? The same repository is mirrored on GitLab, with the same commits and tags:
-
-```bash
-git clone https://gitlab.com/openstarterkit/nextjs-saas-starter-kit.git
 ```
 
 ### 2. Start it
@@ -192,14 +212,14 @@ Restart `npm run dev` and open the site again. Click **Sign in**: in development
 
 ### 6. Make it yours
 
-Your brand lives in **two files**. Swap them and the whole app follows:
+Your name and logo live in **two files**. Swap them and the whole app follows:
 
 ```
-src/config/site.ts        # name, tagline, description, contact email, links
+src/config/site.ts        # name, contact email, links
 src/components/logo.tsx   # logo mark + wordmark
 ```
 
-Then rewrite the landing copy and the `/privacy` + `/terms` placeholders, and it's your product. Details in [Make it yours](#-make-it-yours).
+Then rewrite the landing copy, tagline and description in `src/locales/`, and the `/privacy`, `/terms` and `/cookies` placeholders, and it's your product. Details in [Make it yours](#-make-it-yours).
 
 ---
 
@@ -214,7 +234,15 @@ vercel
 
 Vercel's free Hobby plan is for non-commercial use: if you sell with the app, budget for Vercel Pro or deploy on any Node.js host ([Deployment](./docs/deployment.md)).
 
-Set all environment variables in the Vercel dashboard. For Stripe webhooks in production, create a new endpoint in the Stripe dashboard pointing to `https://yourdomain.com/api/webhooks/stripe`. Builds do not run migrations: apply them to the production database yourself, with `npm run check:deploy` before and after (see [Deployment](./docs/deployment.md)).
+Then, before you open it to customers:
+
+1. **Set the environment variables** in the Vercel dashboard, each explained in [Configuration](./docs/configuration.md).
+2. **Apply the migrations** with `npm run db:migrate` against the production database. Builds do not run them. `npm run check:deploy`, before and after, says whether anything is missing.
+3. **Create the Stripe webhook** for `https://yourdomain.com/api/webhooks/stripe` with [the events the kit reads](./docs/stripe-webhooks.md#webhook-events), including `charge.dispute.created` and `charge.dispute.closed`.
+4. **Set `ALERT_EMAIL`**, where the app writes when a payment or a dispute needs you.
+5. **Check `TRUSTED_PROXY_COUNT`** if you are not on Vercel or behind exactly one proxy, or the limits per IP can be dodged ([Rate limiting](./docs/rate-limiting.md#behind-a-proxy)).
+6. **Consider Upstash Redis** on serverless: without it, each instance counts the rate limits on its own.
+7. **Make a backup and restore it once** ([Backups](./docs/backups.md)). Keep `AUTH_SECRET` safe too: two-factor secrets are encrypted with it.
 
 ### Make yourself Admin
 
@@ -224,7 +252,9 @@ After signing in for the first time, run:
 npx prisma studio
 ```
 
-Find your user in the `User` table and set `role` to `ADMIN`. You'll then see the Admin Panel shortcut in your dashboard.
+Find your user in the `User` table and set `role` to `ADMIN`. The Admin Panel shortcut appears in your dashboard within a minute.
+
+In production the panel also asks for two-factor authentication: turn it on in Settings first. It needs a password on the account, so set one there if you signed up with Google or GitHub.
 
 ---
 
@@ -232,8 +262,8 @@ Find your user in the `User` table and set `role` to `ADMIN`. You'll then see th
 
 The kit ships **brand-neutral**: a placeholder name and a black + grayscale theme, a blank canvas you make yours. Everything (metadata, navbar, footer, emails, legal pages, Open Graph images) reads from a single source, so you can rebrand two ways:
 
-- **From config**: `src/config/site.ts` (name, tagline, description, links), `src/components/logo.tsx` (the logo mark), and the color tokens in `src/app/globals.css`.
-- **From env**: set the `NEXT_PUBLIC_BRAND_*` variables (name, tagline, logo accent, colors) and the app rebrands with no code changes. The gradient, glow and Open Graph images follow your accent automatically. See [Configuration](./docs/branding-and-seo.md#branding--theming).
+- **From code**: `src/config/site.ts` (name, links), `site` in each file of `src/locales/` (tagline and description, one per language), `src/components/logo.tsx` (the logo mark), and the color tokens in `src/app/globals.css`.
+- **From env**: set the `NEXT_PUBLIC_BRAND_*` variables (name, tagline, logo accent, colors) and the app rebrands with no code changes. A tagline or description set this way is used in every language. The gradient, glow and Open Graph images follow your accent automatically. See [Configuration](./docs/branding-and-seo.md#branding--theming).
 
 Change those, replace the landing copy, and the kit is fully yours. The only intentional exception is the optional ["Built with" badge](#%EF%B8%8F-attribution--the-badge), which credits the kit itself. The **code is MIT**: use it for anything, no strings attached.
 
@@ -250,9 +280,9 @@ src/
 │   ├── (auth)/            # Login, signup, magic link, password reset & second factor
 │   ├── (dashboard)/       # Protected user area
 │   ├── (admin)/           # Admin panel (ADMIN role)
-│   ├── actions/           # Server actions: account, admin, auth, contact, onboarding,
-│   │                      #   profile, projects, sessions, two-factor
-│   ├── api/               # API routes (auth, checkout, billing, webhooks, newsletter, admin, health, cron)
+│   ├── actions/           # Server actions: account, admin, auth, contact, language,
+│   │                      #   onboarding, profile, projects, sessions, two-factor
+│   ├── api/               # API routes (auth, checkout, billing, webhooks, newsletter, admin, health)
 │   └── og/                # Share images served at their own address
 ├── components/
 │   ├── ui/                # Design system (Button, Card, Badge, Input, Table)
@@ -260,22 +290,26 @@ src/
 │   ├── billing/           # Stripe billing components
 │   ├── dashboard/         # Dashboard-specific components
 │   ├── settings/          # Two-factor card, active sessions, sign-in methods
+│   ├── language/          # Language menu, and links that keep the language
 │   ├── docs/ · blog/ · changelog/ · search/   # The public content and its search
 │   └── admin/             # Admin components
-├── i18n/                  # Locales and routing (next-intl)
-├── locales/               # Message files (en.json, it.json)
+├── i18n/                  # Locales, routing and the reader's language (next-intl)
+├── locales/               # Message files (en.json, zh-HK.json; it.json for the docs)
 ├── lib/
 │   ├── prisma.ts          # Prisma client (Prisma 7 + adapter)
 │   ├── stripe.ts          # Stripe client (lazy proxy)
 │   ├── email.ts           # Resend email helpers
+│   ├── auth/              # getCurrentUser() and requireUser(): read the session here
 │   ├── rate-limit.ts      # Rate limiter, in memory or shared
+│   ├── csp.ts             # Content-Security-Policy
 │   ├── env.ts             # Environment check at boot
 │   └── utils.ts           # cn() utility
 ├── auth.ts                # Better Auth configuration
-└── proxy.ts               # Route guards and locale handling
+└── proxy.ts               # Route guards, locale handling and the security policy
 prisma/
 ├── schema.prisma          # User, Account, Session, TwoFactor, Verification, Plan,
-│                          #   Subscription, Purchase, Project, NewsletterSubscriber
+│                          #   Subscription, Purchase, Project, NewsletterSubscriber,
+│                          #   AdminLog
 ├── migrations/
 └── seed.ts                # Seeds example plans (replace with your own)
 ```
@@ -287,6 +321,8 @@ npm run typecheck     # TypeScript errors, without waiting for a build
 npm run db:migrate    # apply the migrations in the repository to your database
 npm run db:generate   # regenerate the Prisma client after a schema change
 npm run db:studio     # browse and edit your data
+npm run db:backup     # copy the database to backups/ (needs the PostgreSQL client tools)
+npm run db:restore    # restore a copy into an empty database
 ```
 
 `db:migrate` runs `prisma migrate deploy`: it applies the migrations that are there and never resets the database. To write a new one after changing `prisma/schema.prisma`, run `npx prisma migrate dev` against a development database.
@@ -301,7 +337,7 @@ npm run test:watch    # re-run on change
 npm run test:coverage # with a coverage report
 ```
 
-Vitest, on the pure logic in `src/lib`: the rate limiter and its shared store, the password policy, the backup code alphabet, the account linking rule that decides when a provider may attach itself, the billing rules behind free trials, discounts and the Stripe Tax check, the session rules behind role changes and revocation, the Markdown parsers behind the blog, docs and changelog, the environment schema, the builders behind structured data and page metadata, and the boundary every page reads the session through. Plus the two routes worth guarding: the health endpoint, and the Stripe webhook, tested with **real signatures** generated by Stripe's own SDK, so a forged or replayed request is proven never to reach the database writes behind it.
+Vitest covers the pure logic in `src/lib` (billing rules, rate limits, account linking, sessions, the security policy, the Markdown parsers, the environment check), the server actions and API routes that carry the most risk, and the message files. The Stripe webhook is tested with **real signatures** generated by Stripe's own SDK, so a forged request is proven never to reach the database. A translation that misses a message or loses a placeholder fails the run.
 
 ### End-to-end
 
@@ -315,32 +351,26 @@ Playwright on the flows that cost something when they break:
 - **Signing up and signing in**: account created, session issued, dashboard reached, duplicate email refused.
 - **Starting a checkout**: billing page reachable, anonymous requests bounced, handoff to Stripe returns a real Stripe URL.
 - **The whole two-factor chain**: enable it, sign out, sign back in with a code, then with a backup code. The test computes the TOTP itself, so it runs with nobody in front of it.
+- **Languages**: Chinese chosen on the home page is kept through sign-up to the dashboard, and remembered by the account.
+- **Settings with an old session**: the page still works, and a device can be signed out.
 - **The dashboard's navigation at three widths**: the full-screen menu on a phone, the sidebar with its icons only from 640px, open from 700px.
 - **The site search**: opened, moved through and closed from the keyboard.
 - **Accessibility**: axe-core against WCAG 2.1 AA on the public pages, an error state and the signed-in pages, each measured at its full height so contrast below the first screen is judged too, failing on serious and critical findings.
 
 Deliberately not part of `npm test` or CI: these need a database and a browser binary, and a clone should not have to install either to run the unit suite. Chromium only, because three engines mean three downloads and three times the flakes.
 
-Nothing here sends email or takes a payment. The test server runs with the Resend key blanked, so registering signs the user straight in instead of mailing a magic link, and the checkout test stops at the handoff rather than driving Stripe's hosted page. Accounts created by the run are deleted afterwards.
+Nothing here sends email or takes a payment. The test server runs with the Resend key blanked, so registering signs the user straight in instead of mailing a confirmation link, and the checkout test stops at the handoff rather than driving Stripe's hosted page. Accounts created by the run are deleted afterwards.
 
 Coverage of `src/lib`, excluding the thin wrappers around Prisma, Stripe and Resend:
 
 | | |
 |---|---|
-| Lines | **91%** |
-| Statements | **89%** |
-| Functions | **92%** |
-| Branches | **83%** |
+| Lines | **94%** |
+| Statements | **93%** |
+| Functions | **94%** |
+| Branches | **86%** |
 
-Run `npm run test:coverage` to check those numbers yourself: they are printed by the command, not published to a badge service.
-
-**Why no coverage badge?** Because it would travel with the kit and cost you something. A badge points at one specific repository, so every clone would show *our* coverage as if it were yours. Publishing it needs a third-party account, a token in your CI, and an uploader that runs where your secrets live. None of that belongs in a starter you are about to make your own: the command above reports the real figure for your code, and nothing leaves your machine.
-
-**Want one anyway?** Perfectly reasonable, and common on open source projects. Point Codecov, Coveralls or whichever tool you prefer at *your* repository, then add its upload step to `.github/workflows/ci.yml` after `npm test`. Both services are free for public repositories. The workflow is yours to edit, and leaving it out of the kit is what makes adding it a decision rather than a leftover.
-
-**Need coverage enforced rather than reported?** Thresholds that fail a build, history over time, and a report someone can hand to a compliance review are an organisation's problem, not a solo maker's. That is the kind of requirement the paid **Pro** tier is aimed at. Everything above stays in the free kit.
-
-**What is fully covered:** the changelog parser, the environment schema, the password policy, the auth boundary, and the builders behind structured data and page metadata. **What is not:** the functions that read the database or the filesystem (`getEntitlement`, `getAllPosts`). Those need integration tests against a real client, and a unit test that mocks Prisma or Stripe only proves the mock works. Where a mocked test still earns its place is the decision taken around a call rather than the call itself: `recordUsage` is covered for the guards that drop an event in a keyless install and for the payload it builds, not for what Stripe does with it.
+Run `npm run test:coverage` for the current numbers.
 
 Your environment is validated at boot (`src/instrumentation.ts`): a configuration that is half done, such as a Stripe key with no webhook secret, stops the server with an explanatory message instead of failing at the first payment.
 
@@ -363,7 +393,7 @@ Patch and minor bumps are **grouped by area** (Next, React, Prisma, UI, everythi
 
 GitHub Actions versions are checked monthly.
 
-CI runs lint, unit tests, the build and `npm audit --omit=dev --audit-level=high` on every push and pull request to `main`. The audit step is a gate, not a report: a high advisory in a runtime dependency stops the pipeline.
+CI runs lint, unit tests, the build and `npm audit --omit=dev --audit-level=high` on every push and pull request to `main`, and CodeQL scans the code for vulnerabilities. The audit step is a gate, not a report: a high advisory in a runtime dependency stops the pipeline.
 
 A separate job runs [gitleaks](https://github.com/gitleaks/gitleaks) (MIT) on the files and on every commit the push or pull request adds, so an API key that slipped into a commit fails the build even if a later commit deleted it. The log shows the file and the line, never the key. A value that only looks like a key, such as a placeholder in a test, is allowed on its own line with a `gitleaks:allow` comment. The `.gitignore` also leaves out the machine-local files of common AI coding assistants, which can store the commands you approved, keys included.
 
@@ -377,13 +407,17 @@ A separate job runs [gitleaks](https://github.com/gitleaks/gitleaks) (MIT) on th
 
 **Why Better Auth?** Auth.js is now part of Better Auth, and its own README points new projects at it. Sessions are rows in your database, so revoking one is deleting it, and the plugin system covers what a starter needs without a vendor.
 
+**Why are pages rendered on every request?** The security policy puts a new random value in each page, which a page built once cannot carry. See [Security](./docs/security.md).
+
+**Why no language in the dashboard's address?** The route guards match on how the address starts, and an email sent by a webhook has no address to read. The language is saved in a cookie and on the account instead. See [Languages](./docs/i18n.md).
+
 **Why Tailwind v4?** Native CSS variables, no config file needed, `@custom-variant` for dark mode.
 
 ---
 
 ## 🏷️ Attribution & the badge
 
-OpenStarterKit ships with a small **"Built with OpenStarterKit"** badge in the app footer. It's on by default: it costs you nothing and helps other makers find the kit.
+The kit ships with a small **"Built with OpenStarterKit"** badge in the app footer. It's on by default and credits the original project.
 
 **Want to remove it?** You're completely free to. Just set:
 
@@ -391,38 +425,49 @@ OpenStarterKit ships with a small **"Built with OpenStarterKit"** badge in the a
 NEXT_PUBLIC_REMOVE_BRANDING="true"
 ```
 
-No license to buy, no fee, no unlock: the badge simply disappears.
-
-If the kit saved you a weekend, the nicest way to say thanks is a coffee.
-Totally optional: ☕ [buy us a coffee](https://buymeacoffee.com/openstarterkit).
+To thank the authors of the original kit: ☕ [buy them a coffee](https://buymeacoffee.com/openstarterkit).
 
 ---
 
-## 🗺️ Roadmap & changelog
+## 🗺️ Updates
 
-OpenStarterKit ships continuously and stays free: pull `main` for updates. **Pro** and **Pro Studio** add teams, roles and team billing on top, one-time: [openstarterkit.dev/pro](https://openstarterkit.dev/pro).
+This fork is a template, not a maintained product: take a copy and make it yours. Fixes may land on `main`, without a schedule or numbered releases.
 
-- 📍 [ROADMAP.md](./ROADMAP.md): where it's heading
-- 📝 [CHANGELOG.md](./CHANGELOG.md): what shipped
-- 💬 Questions and feedback: [Discussions](https://github.com/openstarterkit/nextjs-saas-starter-kit/discussions) or [Discord](https://discord.gg/hpbTQ6h3pR)
+[CHANGELOG.md](./CHANGELOG.md) and [ROADMAP.md](./ROADMAP.md) come from the original kit and describe it up to 2.10.0. To bring in its later versions, add it as a remote and read [Upgrading](./docs/upgrading.md) first. Expect conflicts in the areas [this fork changes](#-what-this-fork-changes):
 
-Every release is tagged, so **Watch → Custom → Releases** on the repository tells you when one lands without subscribing to every commit and issue.
+```bash
+git remote add upstream https://github.com/openstarterkit/nextjs-saas-starter-kit.git
+git fetch upstream
+git merge upstream/main
+```
+
+---
 
 ## 🌍 Languages
 
-**From v1.6 every user facing string lives in a message file, not inside a component**, with one exception on purpose: the placeholder privacy, terms and cookies pages, which you replace with text of your own before launch and which should not be assembled from a file that quietly falls back to another language. Everything else means filling one JSON file instead of hunting through a hundred components, and needing two languages at once means the routing, the fallback and the language switch are already there rather than a refactor you pay for later.
+| | English | Traditional Chinese (`zh-HK`) | Italian |
+|---|---|---|---|
+| Public pages, sign-in, dashboard, admin | ✅ | ✅ | - |
+| Emails to customers | ✅ | ✅ | - |
+| Documentation | ✅ | - | ✅ |
 
-Built on [next-intl](https://next-intl.dev), with **no translation service and no account required**: the files are plain JSON in the standard layout, so running them through Crowdin or anything else is your call. Your Markdown docs translate too, one file at a time: see [docs/i18n.md](./docs/i18n.md).
+A visitor picks a language from the menu in the navbar, on the sign-in pages or in the dashboard. The choice is kept in a cookie and on their account, so emails and new devices follow it.
 
-**On openstarterkit.dev the language switch is real**: every page of the documentation is there in Italian, and each translation records a checksum of the English file it was written from, so `npm run check:translations` says which ones went stale instead of leaving you to compare by hand, in your repository exactly as in ours. The blog stays English on purpose. Anything without a translation, page or message key, falls back to English with a line saying so rather than a gap, which is the behaviour you inherit and can see working on us instead of reading a description of it.
+**What stays in English**: the placeholder legal pages, the text of the blog, the changelog and the guides, and the plan names and features, which come from your database. A page shown in English to a Chinese reader says so at the top.
+
+To add a language, copy `src/locales/en.json`, translate the values and list the language in `src/i18n/routing.ts`. The files are plain JSON, with no translation service or account required. [docs/i18n.md](./docs/i18n.md) has the steps, and how to ship in one language only.
+
+---
 
 ## 🔒 Security
 
-Found a vulnerability **in the kit**? Please don't open a public issue: report it privately through [our security policy](https://github.com/openstarterkit/nextjs-saas-starter-kit/security/policy).
+Found a vulnerability that is also in the original kit? Please don't open a public issue: report it privately through [its security policy](https://github.com/openstarterkit/nextjs-saas-starter-kit/security/policy).
 
 Once this is your app, write your own policy: add a `SECURITY.md` to your repository, or one in a `.github` repository if you keep several projects under an organisation.
 
-**On dependencies**, the kit is kept clear of every advisory that has a fix, and Dependabot opens the updates weekly. What can still show up in `npm audit` are advisories inside Next.js's own dependency tree: those clear when Next ships a release, not when you run `npm audit fix`, and the "fix" npm suggests for them is a downgrade to an ancient major that you do not want. Run `npm audit` and read what it points at before assuming your clone is exposed.
+[Security](./docs/security.md) explains what the kit protects by itself, and which changes of yours can undo it.
+
+**On dependencies**, Dependabot opens updates weekly and CI fails on a high advisory in a runtime dependency. What can still show up in `npm audit` are advisories inside Next.js's own dependency tree: those clear when Next ships a release, not when you run `npm audit fix`, and the "fix" npm suggests for them is a downgrade to an ancient major that you do not want. Run `npm audit` and read what it points at before assuming your clone is exposed.
 
 ## 🎨 Content & assets
 
@@ -439,6 +484,5 @@ The logo mark is a [lucide](https://lucide.dev) icon (ISC licence) rendered as c
 ---
 
 <p align="center">
-  Built with ❤️ by <a href="https://openstarterkit.dev">OpenStarterKit</a><br/>
-  <sub>If this saved you time, a ⭐ on the repo means a lot.</sub>
+  Based on <a href="https://openstarterkit.dev">OpenStarterKit</a>, by its authors and contributors.
 </p>
