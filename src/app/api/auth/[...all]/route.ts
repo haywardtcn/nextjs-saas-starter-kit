@@ -13,7 +13,16 @@ function handler(request: Request) {
   const ip = clientIp(request.headers)
   if (ip) headers.set("x-forwarded-for", ip)
   else headers.delete("x-forwarded-for")
-  return auth.handler(new Request(request, { headers }))
+  // Copied field by field: a production build hands this function a proxy of the
+  // request, and `new Request(request)` throws on one.
+  const init: RequestInit & { duplex: "half" } = {
+    method: request.method,
+    headers,
+    body: request.body,
+    signal: request.signal,
+    duplex: "half",
+  }
+  return auth.handler(new Request(request.url, init))
 }
 
 export { handler as GET, handler as POST }
