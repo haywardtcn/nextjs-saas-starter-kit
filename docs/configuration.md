@@ -61,6 +61,7 @@ Two optional switches, both off unless set to `"true"`:
 |---|---|
 | `UPSTASH_REDIS_REST_URL` | Optional. Unset, the limits live in each instance's memory, which on serverless means a request that lands elsewhere starts from zero. |
 | `UPSTASH_REDIS_REST_TOKEN` | Optional. Set both and the same counters move to Upstash Redis, shared by every instance and region. |
+| `TRUSTED_PROXY_COUNT` | How many proxies stand in front of the app. Empty means 1, right for Vercel. See [Rate limiting](./rate-limiting.md#behind-a-proxy). |
 
 What each limit protects, and which one gains most from a shared store: [Rate limiting](./rate-limiting.md).
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
-import { checkRateLimit } from "@/lib/rate-limit"
+import { apiRateLimit, authRateLimitStorage, checkRateLimit } from "@/lib/rate-limit"
 
 // The limiter keeps its counters in a module-level Map, so every test needs
 // its own key or it would inherit the previous test's count.
@@ -146,5 +146,30 @@ describe("checkRateLimit, shared store", () => {
   it("treats a non-200 the same way as a network failure", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500 }))
     expect(await checkRateLimit(freshKey(), 1, 60_000)).toBe(true)
+  })
+})
+
+describe("apiRateLimit", () => {
+  it("answers 429 past the limit, for that account only", async () => {
+    const user = freshKey()
+    expect(await apiRateLimit("x", user, 1)).toBeNull()
+    const refused = await apiRateLimit("x", user, 1)
+    expect(refused?.status).toBe(429)
+    expect(refused?.headers.get("Retry-After")).toBe("900")
+    expect(await apiRateLimit("x", freshKey(), 1)).toBeNull()
+  })
+})
+
+describe("authRateLimitStorage", () => {
+  // The library counts windows in seconds, the kit in milliseconds.
+  it("converts the window, and says when to come back", async () => {
+    vi.useFakeTimers()
+    const key = freshKey()
+    const rule = { window: 10, max: 1 }
+    expect(await authRateLimitStorage.consume(key, rule)).toEqual({ allowed: true, retryAfter: null })
+    expect(await authRateLimitStorage.consume(key, rule)).toEqual({ allowed: false, retryAfter: 10 })
+    vi.advanceTimersByTime(10_001)
+    expect((await authRateLimitStorage.consume(key, rule)).allowed).toBe(true)
+    vi.useRealTimers()
   })
 })

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getCurrentUser } from "@/lib/auth"
+import { apiRateLimit } from "@/lib/rate-limit"
 import { stripe } from "@/lib/stripe"
 import { prisma } from "@/lib/prisma"
 import { CHECKOUT_BLOCKING_STATUSES, trialDaysFor } from "@/lib/billing"
@@ -11,6 +12,8 @@ export async function POST(req: NextRequest) {
   if (!currentUser) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+  const limited = await apiRateLimit("checkout", currentUser.id, 20)
+  if (limited) return limited
 
   if (!process.env.STRIPE_SECRET_KEY) {
     return NextResponse.json({ error: "Billing is not configured" }, { status: 503 })

@@ -4,7 +4,7 @@ description: "Ogni variabile d'ambiente spiegata: database, OAuth, Stripe, email
 group: Configurazione
 group_description: Ogni variabile d'ambiente spiegata, il tuo marchio e i tuoi colori, e un banner dei cookie se ti serve.
 translated_from: configuration.md
-source_checksum: 2d2ac74c4042
+source_checksum: 9048022f49b7
 ---
 
 # Configurazione
@@ -70,6 +70,7 @@ Due interruttori facoltativi, spenti finché non valgono `"true"`:
 |---|---|
 | `UPSTASH_REDIS_REST_URL` | Facoltativa. Se non impostata, i limiti vivono nella memoria di ogni istanza: su serverless una richiesta che atterra altrove riparte da zero. |
 | `UPSTASH_REDIS_REST_TOKEN` | Facoltativa. Impostandole entrambe gli stessi contatori si spostano su Upstash Redis, condivisi da ogni istanza e regione. |
+| `TRUSTED_PROXY_COUNT` | Quanti proxy stanno davanti all'app. Vuota vale 1, giusto per Vercel. Vedi [Limitazione delle richieste](./rate-limiting.md#dietro-un-proxy). |
 
 Cosa protegge ogni limite, e quale guadagna di più da un archivio condiviso: [Limitazione delle richieste](./rate-limiting.md).
 

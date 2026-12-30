@@ -13,12 +13,33 @@ Since v2.2 the wall is two environment variables away. Set `UPSTASH_REDIS_REST_U
 
 If the shared store is configured but unreachable, the limiter falls back to the in-memory counter rather than failing in either direction. Refusing everybody would take the site down with the Redis; letting everybody through would drop the protection exactly when something is already wrong.
 
-## What each limit protects
+## The limits
 
-It is worth knowing which limit does what, because bcrypt's cost only covers one of them. The limit on sign-in guards password attempts, and there bcrypt carries most of the weight. The limits on magic link, signup and reset guard **outbound email**: each caps how many messages one address can trigger, and bcrypt has nothing to do with it. If what you are protecting is your Resend bill or your sending reputation, that is the one to move to a shared store first.
+Every number is per fifteen minutes. A request has to be under both.
+
+| What | Per IP | Per address or account |
+|---|---|---|
+| Sign in with a password | 20 | 5 |
+| Sign up, magic link, password reset, new verification link | 20 | 3 |
+| Two-factor code at sign-in | 10 | the library locks the account after repeated failures |
+| Contact form | 5 | - |
+| Newsletter form | 5 | 3 |
+| Checkout, billing portal | - | 20 |
+| Creating and editing projects | - | 60 |
+| Admin newsletter export | - | 10 |
+
+The sign-in and email numbers are in `src/lib/auth-limits.ts`. They count the same whether a request comes from the forms or goes straight to `/api/auth`. Everything under `/api/auth` also has Better Auth's own limit per IP, in production.
+
+The Stripe webhook has none, on purpose: its signature is checked before anything else, and a refused event would be a payment you do not hear about. To limit your own route, call `apiRateLimit("name", user.id, 20)` and return what it gives you.
 
 ## Behind a proxy
 
-Public forms (contact, newsletter) are limited by IP rather than by address.
+The IP is read from `x-forwarded-for`. Each proxy adds the address it saw at the end of that header, and a client can write anything in front, so the kit counts from the right: `TRUSTED_PROXY_COUNT` says how many proxies you run.
 
-The IP is read from `x-forwarded-for`. Vercel always sets it; a bare Node host or a proxy that does not add it leaves the kit with no address to key on, and it falls back to a single shared bucket, which means those forms cap at five submissions every fifteen minutes **for everybody at once**. In the other direction, where the header arrives from a proxy you do not control, a client can write it itself and the per-IP limit stops meaning anything. Set the header in your proxy and make sure it is the proxy setting it, not the client.
+| Your setup | `TRUSTED_PROXY_COUNT` |
+|---|---|
+| Vercel, or one nginx, Caddy or load balancer | leave it empty (1) |
+| Two proxies, such as Cloudflare in front of nginx | `2` |
+| No proxy, the app answers the internet directly | `0` |
+
+**Too high a number lets a visitor invent an address** and never meet the per-IP limits. With no address to read, all visitors share one count, so on a bare host a busy hour can lock the forms for everybody: put a proxy in front that sets the header.

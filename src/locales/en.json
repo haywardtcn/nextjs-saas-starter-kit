@@ -1102,6 +1102,7 @@
   "errors": {
     "unauthorized": "Unauthorized",
     "projectNotFound": "Project not found",
+    "tooManyRequests": "Too many changes in a short time. Try again in a few minutes.",
     "nameRequired": "Name is required",
     "nameTooLong": "Name too long",
     "nameWebAddress": "A name cannot contain a web address",

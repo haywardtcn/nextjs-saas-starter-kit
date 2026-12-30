@@ -8,6 +8,7 @@ import { z } from "zod"
 import { auth } from "@/auth"
 import { prisma } from "@/lib/prisma"
 import { passwordSchema } from "@/lib/password"
+import { allowAuthAttempt } from "@/lib/auth-limits"
 import { checkRateLimit, rateLimitKeyFromIp } from "@/lib/rate-limit"
 import { BACKUP_CODE_LENGTH, normalizeBackupCode } from "@/lib/backup-codes"
 import { emailEnabled } from "@/lib/email-transport"
@@ -60,18 +61,10 @@ export async function signInWithPassword(formData: FormData) {
 
   // Better Auth's own limiter runs in its HTTP router (onRequest), and
   // auth.api.signInEmail called from here never passes through it: until 2.7.1
-  // this form had no limit at all, while the docs said it had one. Two
-  // counters, because they stop different things. Per address, five tries in
-  // fifteen minutes stop a guessing run on one account; per IP, twenty stop
-  // one machine walking a list of addresses, which the per-address counter
-  // never sees. A typo or two from a real person stays well inside both.
-  // Checked before the password, so a refused attempt costs no bcrypt.
-  if (
-    !(await checkRateLimit(await rateLimitKeyFromIp("signin-ip"), 20)) ||
-    !(await checkRateLimit(`signin:${email}`, 5))
-  ) {
-    redirect("/login?error=rate")
-  }
+  // this form had no limit at all, while the docs said it had one. The numbers
+  // are in src/lib/auth-limits.ts. Checked before the password, so a refused
+  // attempt costs no bcrypt.
+  if (!(await allowAuthAttempt("signin", email))) redirect("/login?error=rate")
 
   // Set inside the try, acted on outside it, because redirect() throws.
   let needsSecondFactor = false
@@ -113,7 +106,7 @@ export async function signInWithMagicLink(formData: FormData) {
       .toLowerCase()
   )
   if (!parsed.success) redirect("/login?error=email")
-  if (!(await checkRateLimit(`magic:${parsed.data}`, 3))) redirect("/login?error=rate")
+  if (!(await allowAuthAttempt("magic", parsed.data))) redirect("/login?error=rate")
 
   // Two-factor accounts do not get a magic link. This check keeps the form's
   // answer plain; the rule itself is enforced where the session is created
@@ -222,7 +215,7 @@ export async function registerUser(formData: FormData) {
   })
   if (!parsed.success) redirect("/signup?error=invalid")
   const { name, email, password } = parsed.data
-  if (!(await checkRateLimit(`signup:${email}`, 3))) redirect("/signup?error=rate")
+  if (!(await allowAuthAttempt("signup", email))) redirect("/signup?error=rate")
 
   const existing = await prisma.user.findUnique({ where: { email } })
   // Nudge existing accounts to /login (they can add a password from Settings
@@ -272,7 +265,7 @@ export async function requestPasswordReset(formData: FormData) {
   )
   // Whatever happens, land on the same confirmation: the response must not
   // reveal whether an account exists.
-  if (parsed.success && (await checkRateLimit(`reset:${parsed.data}`, 3)) && emailEnabled()) {
+  if (parsed.success && (await allowAuthAttempt("reset", parsed.data)) && emailEnabled()) {
     try {
       await auth.api.requestPasswordReset({
         body: { email: parsed.data, redirectTo: "/reset-password" },

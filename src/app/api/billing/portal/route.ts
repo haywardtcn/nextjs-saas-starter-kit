@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { getCurrentUser } from "@/lib/auth"
+import { apiRateLimit } from "@/lib/rate-limit"
 import { stripe } from "@/lib/stripe"
 import { prisma } from "@/lib/prisma"
 
@@ -8,6 +9,8 @@ export async function POST() {
   if (!currentUser) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
+  const limited = await apiRateLimit("portal", currentUser.id, 20)
+  if (limited) return limited
 
   const user = await prisma.user.findUnique({
     where: { id: currentUser.id },

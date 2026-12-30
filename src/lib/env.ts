@@ -77,6 +77,7 @@ export const envSchema = z
     RESEND_AUDIENCE_ID: optional,
     EMAIL_FROM: optional,
     ALERT_EMAIL: optional,
+    TRUSTED_PROXY_COUNT: z.string().regex(/^\d*$/, "must be a number, like 1").optional(),
 
     KIT_SITE: flag,
     WAITLIST_ENABLED: flag,
@@ -208,6 +209,13 @@ export function envWarnings(source: EnvSource = process.env): string[] {
       `[env] STRIPE_SECRET_KEY is a test key (sk_test_) on ${appUrl}. Checkout works, but nobody is paying: ` +
         "no card is ever charged. When you go live, switch to the live key (sk_live_) and the webhook secret of a live endpoint. " +
         "On a staging site this is expected.",
+    )
+  }
+
+  if (source.VERCEL && !(source.UPSTASH_REDIS_REST_URL && source.UPSTASH_REDIS_REST_TOKEN)) {
+    warnings.push(
+      "[env] UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are not set. Rate limits count in the memory of each instance, " +
+        "and on Vercel there are many, so somebody persistent gets far more tries than the limits say. A free Upstash database fixes it.",
     )
   }
 

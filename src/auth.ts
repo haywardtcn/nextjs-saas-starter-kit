@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth"
 import { prismaAdapter } from "@better-auth/prisma-adapter"
-import { createAuthEndpoint, APIError } from "better-auth/api"
+import { createAuthEndpoint, createAuthMiddleware, APIError } from "better-auth/api"
 import { setSessionCookie } from "better-auth/cookies"
 import { magicLink, twoFactor } from "better-auth/plugins"
 import { z } from "zod"
@@ -11,7 +11,8 @@ import { hashPassword, verifyPassword } from "@/lib/password"
 import { generateBackupCodes } from "@/lib/backup-codes"
 import { refusesAutomaticLink } from "@/lib/account-linking"
 import { refusesEmailOnlySession } from "@/lib/email-only-sign-in"
-import { checkRateLimit } from "@/lib/rate-limit"
+import { allowAuthAttempt, authLimitForPath } from "@/lib/auth-limits"
+import { authRateLimitStorage } from "@/lib/rate-limit"
 import { dropUnprovenAccess } from "@/lib/unproven-access"
 import { cleanDisplayName } from "@/lib/display-name"
 import { siteConfig } from "@/config/site"
@@ -87,6 +88,22 @@ export const auth = betterAuth({
   // already ships this variable, so no new one appears in .env.example.
   baseURL: process.env.NEXT_PUBLIC_APP_URL,
 
+  // The library's limits per IP and path stay as they are, in production only.
+  // What changes is where they count: with Upstash configured, once for all
+  // instances.
+  rateLimit: { customStorage: authRateLimitStorage },
+
+  hooks: {
+    // The per-address limits, for requests that never meet the server actions.
+    // The actions call the library without a request, and have counted already.
+    before: createAuthMiddleware(async (ctx) => {
+      const limit = authLimitForPath(ctx.path)
+      if (!limit || !ctx.request) return
+      if (!(await allowAuthAttempt(limit, String(ctx.body?.email ?? "")))) {
+        throw new APIError("TOO_MANY_REQUESTS", { message: "Too many attempts. Try again in a few minutes." })
+      }
+    }),
+  },
 
   user: {
     /**
@@ -351,15 +368,13 @@ export const auth = betterAuth({
             storeToken: "hashed",
             sendMagicLink: async ({ email, url }, ctx) => {
               // A request sent straight to /api/auth/sign-in/magic-link never
-              // meets the server action, so its two checks are repeated here
-              // for that case: the per-address limit, and no link for a 2FA
-              // account (the session would be refused anyway, see
-              // databaseHooks.session). Both stay silent, so the endpoint
+              // meets the server action, so its check is repeated here: no
+              // link for a 2FA account (the session would be refused anyway,
+              // see databaseHooks.session). It stays silent, so the endpoint
               // answers like the form and cannot be used to learn who has 2FA.
-              // From the action (no incoming request here) both already ran.
+              // From the action (no incoming request here) it already ran.
               if (ctx?.request) {
                 const address = email.trim().toLowerCase()
-                if (!(await checkRateLimit(`magic:${address}`, 3))) return
                 const user = await prisma.user.findUnique({
                   where: { email: address },
                   select: { twoFactorEnabled: true },

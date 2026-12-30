@@ -1,5 +1,6 @@
 import { getCurrentUser } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { apiRateLimit } from "@/lib/rate-limit"
 import { csvCell } from "@/lib/csv"
 
 /**
@@ -13,6 +14,8 @@ export async function GET() {
   if (!user || user.role !== "ADMIN") {
     return new Response("Forbidden", { status: 403 })
   }
+  const limited = await apiRateLimit("export", user.id, 10)
+  if (limited) return limited
 
   const subs = await prisma.newsletterSubscriber.findMany({ orderBy: { createdAt: "asc" } })
 
